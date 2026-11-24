@@ -1,4 +1,5 @@
 using Consulting.Sample.AddIn.Diagnostics;
+using Consulting.Sample.AddIn.PageDescriptions;
 using Consulting.Sample.AddIn.Ui;
 using Consulting.Sample.Core;
 using Eplan.EplApi.ApplicationFramework;
@@ -22,6 +23,8 @@ internal enum ReportMode
 /// The add-in's one EPLAN action. Every ribbon button runs it with parameters, and it can be bound to a keyboard
 /// shortcut or called from a script:
 /// <list type="bullet">
+/// <item><c>ConsultingSample /command:cleanup [/scope:project|selection] [/report:always|problems|never]</c> — cleans up the page descriptions</item>
+/// <item><c>ConsultingSample /command:preview [/scope:project|selection]</c> — shows what the clean-up would change, with the option to apply it</item>
 /// <item><c>ConsultingSample /command:settings</c> — opens the settings</item>
 /// <item><c>ConsultingSample /command:about</c> — shows version and file locations</item>
 /// <item><c>ConsultingSample /command:ribbon</c> — builds the ribbon tab again (e.g. right after registering the add-in while EPLAN runs)</item>
@@ -74,8 +77,17 @@ public sealed class ConsultingAction : IEplAction
         try
         {
             Log.Info($"Command '{command}' started.");
+            // One case per command. A new function adds its case here and its button in Ui\RibbonSetup.cs.
             switch (command)
             {
+                case "cleanup":
+                case "preview":
+                    CleanupCommand.Run(
+                        Parameter(oActionCallingContext, "scope", "project") == "selection" ? CleanupScope.Selection : CleanupScope.Project,
+                        preview: command == "preview",
+                        report);
+                    return true;
+
                 case "settings":
                     SettingsWindow.Edit();
                     return true;

@@ -30,6 +30,9 @@ internal static class RibbonSetup
 
     // 24×24 line icons in EPLAN's ribbon blue; EPLAN renders SVG ribbon icons natively. Further icons are drawn the same
     // way (viewBox 0 0 24 24, stroke #1C6EA4, width 2, no fill).
+    private const string CleanupIcon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1C6EA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 11h6M9 15h4"/><path d="M19 13l1.5-1.5M21 17h-2M19 21l1.5 1.5"/></svg>""";
+    private const string SelectionIcon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1C6EA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 14l2 2 4-4.5"/></svg>""";
+    private const string PreviewIcon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1C6EA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>""";
     private const string SettingsIcon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1C6EA4" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>""";
     private const string AboutIcon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1C6EA4" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>""";
 
@@ -42,6 +45,21 @@ internal static class RibbonSetup
     // The tab's content, from left to right.
     private static readonly Group[] s_groups =
     [
+        new("Page descriptions", "Seitenbeschreibungen",
+        [
+            new("Clean up descriptions", "Beschreibungen bereinigen",
+                "Removes superfluous spaces from the descriptions of all pages of the selected project, in every language. One step to undo.",
+                "Entfernt überflüssige Leerzeichen aus den Beschreibungen aller Seiten des markierten Projekts, in jeder Sprache. In einem Schritt rückgängig zu machen.",
+                ConsultingAction.CommandLine("cleanup", "project"), CleanupIcon, Large: true),
+            new("Selected pages", "Markierte Seiten",
+                "Cleans up only the descriptions of the pages selected in the page navigator.",
+                "Bereinigt nur die Beschreibungen der im Seitennavigator markierten Seiten.",
+                ConsultingAction.CommandLine("cleanup", "selection"), SelectionIcon, Large: false),
+            new("Preview", "Vorschau",
+                "Shows which descriptions would change, without changing anything.",
+                "Zeigt, welche Beschreibungen sich ändern würden, ohne etwas zu ändern.",
+                ConsultingAction.CommandLine("preview", "project"), PreviewIcon, Large: false),
+        ]),
         new("General", "Allgemein",
         [
             new("Settings", "Einstellungen",
