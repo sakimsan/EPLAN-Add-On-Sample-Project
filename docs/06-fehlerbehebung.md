@@ -17,6 +17,14 @@ selbst nachsehen möchten.
 | `EPLAN hat sich nicht innerhalb von zwei Minuten geschlossen` | In EPLAN ist ein Dialog offen. | Dialog in EPLAN schließen, erneut versuchen. |
 | Dateien mit ZIP heruntergeladen, Skripte starten nicht | Windows markiert Dateien aus dem Internet. | Im Terminal im Ordner: `Get-ChildItem -Recurse \| Unblock-File`. |
 
+## Beim Installieren
+
+| Was Sie sehen | Ursache | Lösung |
+|---|---|---|
+| „EPLAN läuft und verwendet das Add-in …“ | EPLAN hält die Dateien des Add-ins fest. | EPLAN speichern und schließen, dann **Wiederholen**. |
+| „EPLAN läuft noch. Das Setup wurde beendet …“ / Code 1603 bei stiller Installation | EPLAN lief beim Setup weiter (*Ignorieren* oder stille Installation). | Es wurde nichts geändert. EPLAN schließen, Setup erneut starten. |
+| Setup steht endlos bei „Die Installation wird überprüft“ | Nur bei Installern **ohne** EPLAN-Prüfung (z. B. Muster Anlagenbau bis 1.1.1): Windows Installer wartet auf das laufende EPLAN. | EPLAN speichern und schließen; hängt es weiter, im Task-Manager unter *Details* `msiexec.exe` des Benutzers beenden (notfalls neu starten). Es wurde noch nichts geändert. Dann mit geschlossenem EPLAN eine aktuelle Version installieren. |
+
 ## In EPLAN
 
 | Was Sie sehen | Ursache | Lösung |

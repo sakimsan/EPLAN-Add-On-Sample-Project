@@ -11,7 +11,7 @@ In Claude Code:
 Claude schlägt die neue Versionsnummer vor (Fehlerbehebung → 1.0.1, neue Funktion → 1.1.0), trägt die Änderungen in
 die Versionstabelle der `README.md` ein, baut den Installer und markiert den Stand in Git (Tag `v1.1.0`).
 
-Ergebnis: `artifacts\installer\EPLAN-Consulting-<Name>-<version>.msi` (ca. 450 KB).
+Ergebnis: `artifacts\installer\EPLAN-Consulting-<Name>-<version>.msi` (ca. 850 KB).
 
 > Der Ordner `artifacts` wird **nicht** in Git gespeichert. Legen Sie das MSI z. B. im Projektordner des Kunden ab.
 > Es lässt sich aus jedem Git-Stand jederzeit neu bauen.
@@ -41,7 +41,8 @@ Voraussetzungen: EPLAN Platform 2027 (Electric P8) mit **API-Lizenz**. Weitere S
 | Nur für mich (Standard) | keine | `%LOCALAPPDATA%\EPLAN Consulting <Name>` | Doppelklick, zustimmen, **Installieren** |
 | Für alle Benutzer | Administrator | `C:\Program Files\EPLAN Consulting <Name>` | Doppelklick, zustimmen, **Erweitert** > *Für alle Benutzer* |
 
-1. **EPLAN schließen.**
+1. **EPLAN schließen.** Läuft EPLAN noch, fragt das Setup danach: EPLAN speichern und schließen, dann
+   **Wiederholen**; **Abbrechen** beendet das Setup, ohne etwas zu ändern.
 2. MSI ausführen.
 3. Auf der letzten Seite **„Add-in jetzt in EPLAN registrieren“** angehakt lassen → EPLAN startet und lädt das Add-in.
 4. Nach wenigen Sekunden erscheint die eigene Registerkarte.
@@ -57,11 +58,12 @@ msiexec /i EPLAN-Consulting-<Name>-<version>.msi /qn MSIINSTALLPERUSER=1   # nur
 msiexec /i EPLAN-Consulting-<Name>-<version>.msi /qn ALLUSERS=1            # alle Benutzer (Administrator)
 ```
 
-Danach registriert jeder Benutzer einmal über den Startmenü-Eintrag.
+Danach registriert jeder Benutzer einmal über den Startmenü-Eintrag. Läuft EPLAN, bricht eine stille Installation
+nach etwa einer Sekunde mit Code **1603** ab, ohne etwas zu ändern – dann EPLAN schließen und erneut verteilen.
 
 ### Update
 
-Neues MSI einfach ausführen (EPLAN geschlossen). Es ersetzt die alte Version; die Registrierung in EPLAN, die
+Neues MSI einfach ausführen (EPLAN geschlossen – sonst fragt das Setup danach, siehe oben). Es ersetzt die alte Version; die Registrierung in EPLAN, die
 Einstellungen und das Protokoll bleiben erhalten.
 
 ### Deinstallation

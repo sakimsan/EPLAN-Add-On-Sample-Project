@@ -129,5 +129,12 @@ foreach (var seite in geplant)
   Windows diesen nach `%LOCALAPPDATA%\Programs` um.
 - Registrierung auf der letzten Seite als `CustomAction` mit `Impersonate="yes"`, `Execute="immediate"`: EPLAN führt
   Add-ins pro Benutzer, die Registrierung muss im Kontext des Benutzers laufen.
+- **Laufendes EPLAN beim Update:** EPLAN hält die DLL des Add-ins fest. Windows Installer sucht in
+  `InstallValidate` nach Programmen, die Dateien des Pakets benutzen – bei laufendem EPLAN kam diese Suche nicht
+  zurück, das Setup hing bei „Die Installation wird überprüft“, *Abbrechen* blieb wirkungslos (Muster Anlagenbau bis 1.1.1,
+  EPLAN 2027.0.3). Der Restart Manager würde EPLAN selbst schließen wollen, was EPLAN nicht befolgt. Deshalb im
+  `Package.wxs`: `MSIRESTARTMANAGERCONTROL=Disable`, `util:CloseApplication` für `EPLAN.exe` mit Rückfrage,
+  **vor** `InstallValidate` umgeplant (WiX plant es standardmäßig danach), und eine Fehler-Action, die das Setup beendet,
+  falls EPLAN danach noch läuft (stille Installation: 1603 nach ca. 1 s). ICE105 dafür unterdrückt. Nicht entfernen.
 - Die Prüfung des frischen MSI scheitert gelegentlich, solange ein Virenscanner die Datei hält (WIX0301) →
   `build-installer.ps1` versucht es einmal erneut.

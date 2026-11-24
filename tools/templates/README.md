@@ -32,7 +32,8 @@ Der Installer `EPLAN-Consulting-Sample-<version>.msi` deckt beide Fälle ab:
 | Nur für mich (Standard) | keine | `%LOCALAPPDATA%\EPLAN Consulting Sample` | Doppelklick, zustimmen, **Installieren** |
 | Für alle Benutzer | Administrator | `C:\Program Files\EPLAN Consulting Sample` | Doppelklick, zustimmen, **Erweitert** > *Für alle Benutzer* |
 
-1. EPLAN schließen.
+1. EPLAN schließen. Läuft EPLAN noch, fragt das Setup danach (*Wiederholen* nach dem Schließen, *Abbrechen* beendet
+   ohne Änderung); eine stille Installation bricht dann mit Code 1603 ab.
 2. Das MSI ausführen. Auf der letzten Seite startet **Add-in jetzt in EPLAN registrieren** (vorausgewählt) EPLAN und
    registriert das Add-in für den angemeldeten Benutzer.
 3. EPLAN führt Add-ins pro Windows-Benutzer: Jeder weitere Benutzer, und jeder Benutzer nach einem EPLAN-Update,

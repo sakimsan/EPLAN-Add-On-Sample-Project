@@ -238,5 +238,7 @@ The user wants all commits **created automatically** and **professional**:
 - Reference EPLAN from Core, add a second `IEplAction`, use compiled XAML, use EPLAN objects off the main thread.
 - Let an exception reach EPLAN, write without an undo step, or write into read-only projects.
 - Ship EPLAN API assemblies, change the `UpgradeCode`, or lower the version.
+- Remove the EPLAN check from `installer/Package.wxs` (`CloseApplication` before `InstallValidate`, Restart Manager
+  off): without it an update started while EPLAN runs hangs without end (see `docs/03-eplan-api.md`).
 - Commit with failing build or tests, add co-author or AI attribution, push without being asked.
 - Close or kill EPLAN, or touch customer projects, without asking.
