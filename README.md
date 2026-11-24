@@ -1,93 +1,67 @@
-# Add-On Sample Project
+# EPLAN-Add-in-Vorlage für Consultants
 
+Mit dieser Vorlage erstellen EPLAN-Consultants **eigene Add-ins für EPLAN Electric P8** – ohne selbst zu
+programmieren. Den Code schreibt **Claude Code**, nach einer erprobten Architektur, mit automatischen Tests,
+zweisprachiger Oberfläche (Deutsch/Englisch), hellem und dunklem Design und einem fertigen **MSI-Installer** für den
+Kunden.
 
+Die Architektur ist die der Consulting-Add-ins für Muster Anlagenbau und Beispielkunde; alles, was dort über die EPLAN-API gelernt
+wurde, steckt in der Vorlage und in den Regeln für Claude ([`CLAUDE.md`](CLAUDE.md)).
 
-## Getting started
+## In 5 Schritten zum eigenen Add-in
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+| | Schritt | Wie |
+|---|---|---|
+| 1 | **Programme installieren** (einmalig) | EPLAN 2027, VS Code mit Claude Code, Git, .NET SDK 10 – siehe [Erste Schritte](docs/01-erste-schritte.md) |
+| 2 | **Vorlage forken** (pro Add-in) | GitLab > *Forken*, dann in VS Code öffnen |
+| 3 | **Einrichten** | In Claude Code: `/einrichten <Kunde>` |
+| 4 | **Funktionen beschreiben und testen** | `/funktion <was soll passieren>`, dann `/testen` |
+| 5 | **Ausliefern** | `/release` → fertiges MSI für den Kunden |
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**Neu hier? Beginnen Sie mit [docs/01-erste-schritte.md](docs/01-erste-schritte.md).**
 
-## Add your files
+## Was die Vorlage mitbringt
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **Fertiges, lauffähiges Add-in** mit eigener Registerkarte und einer Beispielfunktion
+  (*Seitenbeschreibungen bereinigen* – mit Vorschau, einem Rückgängig-Schritt, Einstellungen und Ergebnisfenster),
+  die als Muster für jede neue Funktion dient.
+- **Ein Befehl zum Einrichten** (`/einrichten`): vergibt eindeutige Namen, damit mehrere Add-ins aus dieser Vorlage
+  beim selben Kunden nebeneinander laufen.
+- **Regeln für Claude Code** (`CLAUDE.md`): Architektur, EPLAN-API-Besonderheiten, Kommentare, professionelle
+  englische Commits mit Ihnen als einzigem Autor – automatisch, ohne dass Sie sie jedes Mal erklären.
+- **Kurzbefehle** für den Alltag: `/einrichten`, `/funktion`, `/testen`, `/fehler`, `/release`.
+- **Sicherungen**: Der Installer lässt sich erst nach dem Einrichten bauen, Tests laufen vor jedem Build des
+  Installers, EPLAN wird nie ungefragt geschlossen.
 
+## Anleitung
+
+| | Thema | Für wen |
+|---|---|---|
+| 1 | [Erste Schritte](docs/01-erste-schritte.md) | alle – vom leeren Rechner zum ersten Add-in |
+| 2 | [Architektur](docs/02-architektur.md) | wer verstehen möchte, wie ein Add-in aufgebaut ist |
+| 3 | [EPLAN-API: Hinweise und Erfahrungen](docs/03-eplan-api.md) | Claude Code und Entwickler |
+| 4 | [Mit Claude Code arbeiten](docs/04-mit-claude-arbeiten.md) | alle – gute Beschreibungen, Rückmeldungen, Gewohnheiten |
+| 5 | [Release und Installation beim Kunden](docs/05-release-und-installation.md) | alle – MSI bauen, installieren, Updates |
+| 6 | [Fehlerbehebung](docs/06-fehlerbehebung.md) | wenn etwas nicht klappt |
+
+## Aufbau
+
+```text
+src/Consulting.Sample.Core          Regeln ohne EPLAN (Unit-getestet)
+src/Consulting.Sample.AddIn         EPLAN-Add-in: Action, Registerkarte, Lesen/Schreiben, Fenster
+src/Consulting.Sample.Register      Registrierungsprogramm für den Installer
+tests/Consulting.Sample.Core.Tests  automatische Tests
+installer/                          MSI (WiX 5)
+tools/                              Skripte: einrichten, prüfen, in EPLAN kopieren, Installer bauen
+docs/                               Anleitung
+CLAUDE.md, .claude/                 Regeln und Kurzbefehle für Claude Code
 ```
-cd existing_repo
-git remote add origin https://github.com/sakimsan/EPLAN-Add-On-Sample-Project.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+Voraussetzungen zum Entwickeln: Windows, EPLAN Platform 2027 (Electric P8) mit API-Lizenz, .NET SDK 10, Git,
+VS Code mit Claude Code. Beim Kunden: nur EPLAN 2027 mit API-Lizenz.
 
-* [Set up project integrations](https://github.com/sakimsan/EPLAN-Add-On-Sample-Project/-/settings/integrations)
+## Die Vorlage weiterentwickeln
 
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Verbesserungen, die allen Add-ins helfen (neue EPLAN-Erkenntnisse, bessere Skripte), gehören in diese Vorlage, nicht
+nur in ein Kunden-Add-in. Bitte als Merge Request an die Vorlage; neue EPLAN-API-Erkenntnisse in
+[docs/03-eplan-api.md](docs/03-eplan-api.md) festhalten.

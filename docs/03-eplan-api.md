@@ -1,0 +1,133 @@
+# 3 · EPLAN-API: Hinweise und Erfahrungen
+
+Was beim Entwickeln von Add-ins für EPLAN Electric P8 2027 gelernt wurde, meist im Live-Test der Consulting-Add-ins
+(Muster Anlagenbau, Beispielkunde). Claude Code liest diese Datei, bevor es EPLAN-Code schreibt. Neue Erkenntnisse gehören hier
+hinein, mit kurzer Begründung, wie sie gefunden wurden.
+
+**API-Dokumentation:** Neben den Assemblies liegt die XML-Dokumentation jedes Members:
+`C:\Program Files\EPLAN\Platform\<version>\Bin\Eplan.EplApi.*Netu.xml` (z. B. `Eplan.EplApi.DataModelNetu.xml`).
+Suchen statt raten.
+
+---
+
+## Laden, Registrieren, Identität
+
+| Thema | Verhalten | Folge im Code |
+|---|---|---|
+| Dateiname | EPLAN lädt nur `Eplan.EplAddin.<Name>.dll`. | `AssemblyName` im AddIn-Projekt. |
+| Ein Prozess | Alle Add-ins laufen in einem Prozess und Ladekontext. Gleichnamige Assemblies zweier Add-ins binden aneinander. | Jede DLL trägt den Namen des Add-ins (`Consulting.<Name>.Core`). NuGet-Pakete nur nach Rücksprache. |
+| API-Assemblies | EPLAN bringt sie mit; eine zweite Kopie im Add-in-Ordner führt zu Ladefehlern. | Nur Compile-Referenzen (`<EplanApi Include="…"/>`, `Private=false`); `build-installer.ps1` prüft das. |
+| Sperre | EPLAN sperrt die geladene DLL bis zum Beenden. | Nie aus `bin\` laden; `deploy.ps1` kopiert in den Installationsordner, EPLAN muss dafür zu sein. |
+| Registrierung | `EPLAN.exe /Variant:"Electric P8" EplApiModuleActionNet /register:"<dll>"` registriert für den aktuellen Windows-Benutzer. Pro Benutzer, nach EPLAN-Updates erneut. | `Consulting.<Name>.Register.exe`, Startmenü-Eintrag, `deploy.ps1 -Register`. |
+| Installationen finden | `HKLM\SOFTWARE\EPLAN\Eplan W3\Platform\<version>\InstallInfo\Directories\Binaries` = `BIN=<Ordner>\?-r`; Produktvarianten als Unterschlüssel von `Eplan W3`. | `Core/Setup/EplanSetup.cs` (getestet). |
+| .NET | EPLAN 2027 läuft auf .NET 8 (Desktop Runtime), 64 Bit. | `net8.0-windows`, `x64`. |
+
+## Actions und Lebenszyklus
+
+- EPLAN registriert jede öffentliche, nicht abstrakte `IEplAction` – aber **nur die, die beim Registrieren
+  existierten**. Später hinzugefügte Actions bleiben unbekannt, bis der Benutzer neu registriert.
+  → **Genau eine** Action, jede Funktion ist ein `/command:`. Keine abstrakte Basisklasse, die `IEplAction`
+  implementiert (EPLAN versucht sonst, sie zu instanziieren).
+- Action-Namen sind EPLAN-weit eindeutig; ein gleichnamiger zweiter Name überschreibt (höhere `Ordinal` gewinnt).
+- **Ausnahmen dürfen EPLAN nie erreichen.** Aus einem Klick im Menüband kann eine unbehandelte Ausnahme die Sitzung
+  beenden. `ConsultingAction.Execute` fängt alles.
+- `OnInitGui` (und damit das Menüband) läuft nach einer Registrierung bei laufendem EPLAN erst beim **nächsten
+  Start**; Actions sind sofort da. `/command:ribbon` baut die Registerkarte sofort.
+- Parameter: `ActionCallingContext.GetParameters()` listet die Namen, `GetParameter(name, ref value)` liest.
+  Aufruf: `Action /name:wert /anderer:wert`.
+
+## Menüband (Ribbon)
+
+- EPLAN stellt sein **gespeichertes** Menüband erst **nach** `OnInitGui` wieder her und ersetzt dabei eine schon
+  gebaute Registerkarte ohne Fehlermeldung. Beobachtet: innerhalb weniger Sekunden.
+  → `RibbonSetup.Ensure` wartet (8 s, `DispatcherPriority.ApplicationIdle`), baut, prüft danach mehrmals und baut neu,
+  falls EPLAN ersetzt hat. Bitte nicht „vereinfachen“.
+- Gespeicherte Kopien älterer Versionen bleiben erhalten → vor dem Bauen alle Registerkarten mit dem eigenen Namen
+  entfernen. **Darum muss der Name eindeutig sein.**
+- Symbole: SVG als Text (`new RibbonIcon(svg) { IsLarge = … }`), EPLAN zeichnet sie selbst. 24×24, Strich `#1C6EA4`.
+- Beschriftung und Tooltip als `MultiLangString` (de_DE + en_US) – EPLAN zeigt die Sprache der Oberfläche.
+- Text einer vorhandenen Schaltfläche lässt sich nicht ändern; ein neu gesetztes Symbol wird angenommen, aber nicht
+  gezeichnet (Muster, EPLAN 2027.0.3). Für veränderliche Anzeigen die Schaltfläche ersetzen.
+
+## Projekt, Auswahl, Sprache
+
+- Aktuelles Projekt: `new SelectionSet { LockSelectionByDefault = false }.GetCurrentProject(true)`
+  (`true` = bei mehreren markierten Projekten fragt EPLAN nach). `null` = kein Projekt offen.
+- Markierte Seiten: `SelectionSet.GetSelectedPages()` (auch die im Editor offene Seite), nach Projekt filtern.
+- `Project.IsReadOnly` vor dem Schreiben prüfen; `Page.WriteProtected` je Seite.
+- Stabile Kennung eines Objekts während der Sitzung: `ToStringIdentifier()`.
+- Oberflächensprache: `new Languages().GuiLanguage.GetNumber()` → `ISOCode.Language.L_de_DE`.
+- Geschlossene Projekte für eine Suche: `ProjectManager.OpenProject(pfad, OpenMode.ReadOnly, false)` – das `false`
+  verhindert ein automatisches Hochrüsten der Datenbank. Danach wieder schließen (Muster, Artikelsuche).
+
+## Eigenschaften lesen und schreiben
+
+- `PropertyValue`, `MultiLangString`, `Languages`, `Progress`, `UndoManager`, `RibbonBar` halten nativen Speicher →
+  immer `using`.
+- Namen sind EPLANs, Tippfehler inklusive: `PAGE_NOMINATIOMN` ist die Seitenbeschreibung.
+- **Mehrsprachige Eigenschaften** (Beschreibungen, Zusatzfelder …): mit `ToMultiLangString()` lesen. Mit `ToString()`
+  gelesen liefert z. B. ein Zusatzfeld die Speicherform `??_??@-1-1;` (Beispielkunde).
+  - Speicherform: `de_DE@Text;en_US@Text;`, `??_??` = sprachunabhängig. `GetAsString()` liest, `SetAsString()` schreibt
+    sie. Ein `;` im Text bleibt erhalten (Ende eines Eintrags ist `;` vor dem nächsten `xx_XX@`).
+  - `GetStringToDisplay(sprache)` liefert, was EPLAN anzeigen würde.
+  - Auf der Speicherform arbeiten (`Core/PageDescriptions/MultiLanguageText.cs`), dann gehen keine Sprachen verloren.
+- Schreiben: Zuweisung an die Eigenschaft, `page.Properties.PAGE_NOMINATIOMN = multiLangString;` (implizite
+  Umwandlung aus `string`, `int`, `double`, `bool`, `MultiLangString`).
+- **Namensteile von Seiten** (`PAGE_OBJECTCODE` …) über `Page.NameParts` setzen und mit `Page.SetName(nameParts)`
+  anwenden; als **string** zuweisen – als `MultiLangString` speichert EPLAN `de_DE@-1-2;` als Kennzeichen (Beispielkunde).
+  `SetName` lehnt einen schon vergebenen Namen ab; bei Tauschketten eine Seite parken (Beispielkunde, `ObjectIdentifierWriter`).
+- Benutzerdefinierte Eigenschaften: `new AnyPropertyId(project, "Firma.Eigenschaft")`, `AsInt == 0` = gibt es nicht.
+- Projekteinstellung Seitenbaum: Eigenschaft `PROJ_PDD_PAGES_HIERARCHY` (#10092), nicht die Einstellung
+  `EnfMVC.PDDs.PageHierarchy.ColEntries`. Der Seitennavigator zeigt eine Änderung erst nach erneutem Öffnen des
+  Projekts (Muster).
+
+## Änderungen am Projekt
+
+```csharp
+using var undoManager = new UndoManager();
+using var undo = undoManager.CreateUndoStep();          // der ganze Lauf = ein Strg+Z
+undo.SetUndoDescription(Text.T("…", "…"));
+
+foreach (var seite in geplant)
+{
+    using var safety = SafetyPoint.Create();            // eigene Transaktion je Objekt
+    try { /* schreiben */ }
+    catch (BaseException ex) { /* melden; ohne Commit rollt Dispose zurück */ continue; }
+    if (/* zurückgelesen != erwartet */) { /* melden */ continue; }
+    safety.Commit();
+}
+```
+
+- Fortschritt: `new Progress("SimpleProgress")`, `SetAllowCancel(true)`, `BeginPart`, `SetNeededSteps`,
+  `ShowImmediately`, je Objekt `SetActionText` + `Step(1)`, `Canceled()` prüfen, am Ende `EndPart(true)`.
+- Die EPLAN-API nur auf EPLANs Hauptthread benutzen. Für lange Läufe im Fenster: in Portionen arbeiten und dem
+  Dispatcher Zeit geben (Muster: alle 250 Objekte), nicht `Task.Run`.
+
+## Fenster
+
+- Besitzer = EPLANs Hauptfenster, gefunden über die Fensterklasse `AfxMDIFrame…` des eigenen Prozesses.
+  `Process.MainWindowHandle` ist in EPLAN unzuverlässig (Tooltips, versteckte Fenster; ein Fenster mit verstecktem
+  Besitzer wird nie angezeigt) – Muster, `NativeWindow.EplanFrame`.
+- Dunkles Design: `Eplan.EplSDK.WPF.ThemeChangeProvider.isApplicationInDarkTheme()` (aus `Eplan.EplSDK.WPFNetu`);
+  Titelleiste per `DwmSetWindowAttribute` (20 dunkler Modus, 35 Farbe).
+- Standard-Kontrollkästchen und Optionsfelder von Windows sind im dunklen Design weiß und wirken invertiert →
+  eigene Vorlagen in `Ui/Theme.cs` (Beispielkunde).
+- **Modal** (`ShowDialog`) aus dem Befehl heraus ist der einfache, sichere Weg. **Nicht modale** Fenster:
+  - jeder EPLAN-Zugriff braucht dann `using var step = new LockingStep();` (Muster: ohne ihn Fehler beim Lesen);
+  - EPLAN lässt sich nicht schließen, solange ein Fenster des Add-ins offen ist (`WM_CLOSE` wird ignoriert) → das
+    Hauptfenster subclassen und eigene Fenster bei `WM_CLOSE`/`WM_QUERYENDSESSION` zuerst schließen (Muster,
+    `NativeWindow.OwnByEplan`);
+  - Ausnahmen in Ereignishandlern selbst abfangen – sie laufen nicht durch `ConsultingAction`.
+- Kein kompiliertes XAML: Ressourcen über `pack://`-URIs hängen am Assemblynamen und sind in einem von EPLAN
+  geladenen Add-in fehleranfällig. Fenster im Code bauen, Stile zur Laufzeit aus `Theme` parsen.
+
+## Installer
+
+- WiX 5 (`WixToolset.Sdk/5.0.2`), `Scope="perUserOrMachine"` mit `WixUI_Advanced`: Standard „nur für mich“ ohne
+  Administratorrechte nach `%LOCALAPPDATA%`, „Erweitert“ für alle nach `C:\Program Files`.
+- Der Ordner für alle Benutzer über `[%ProgramW6432]`, nicht `[ProgramFiles64Folder]` – im Benutzerkontext leitet
+  Windows diesen nach `%LOCALAPPDATA%\Programs` um.
+- Registrierung auf der letzten Seite als `CustomAction` mit `Impersonate="yes"`, `Execute="immediate"`: EPLAN führt
+  Add-ins pro Benutzer, die Registrierung muss im Kontext des Benutzers laufen.
+- Die Prüfung des frischen MSI scheitert gelegentlich, solange ein Virenscanner die Datei hält (WIX0301) →
+  `build-installer.ps1` versucht es einmal erneut.
