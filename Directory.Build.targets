@@ -1,0 +1,33 @@
+<Project>
+  <!--
+    EPLAN API references. A project sets <UseEplanApi>true</UseEplanApi> and lists the EPLAN
+    assemblies it needs as
+      <EplanApi Include="Eplan.EplApi.DataModelNetu" />
+    and this file turns them into compile-only references: EPLAN provides the assemblies at
+    runtime, so they must never be copied to the output (that would load a second copy).
+  -->
+  <PropertyGroup Condition="'$(UseEplanApi)' == 'true'">
+    <!--
+      The EPLAN API assemblies were compiled against older reference versions of WindowsBase,
+      System.Drawing and Microsoft.VisualBasic. The runtime unifies them; the resulting "version conflict"
+      warnings carry no information, so they are demoted to messages.
+    -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'@(EplanApi)' != ''">
+    <!-- EPLAN runs on the Windows Desktop runtime; its API surface references WPF/WinForms types. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" Condition="'$(UseWPF)' != 'true' and '$(UseWindowsForms)' != 'true'" />
+    <Reference Include="@(EplanApi)">
+      <HintPath>$(EplanBinDir)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+      <SpecificVersion>false</SpecificVersion>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="VerifyEplanBinDir" BeforeTargets="ResolveAssemblyReferences" Condition="'@(EplanApi)' != ''">
+    <Error Condition="!Exists('$(EplanBinDir)\Eplan.EplApi.AFNetu.dll')"
+           Text="EPLAN API assemblies not found in '$(EplanBinDir)'. Install EPLAN Electric P8 2027 or pass -p:EplanBinDir=&lt;EPLAN Platform Bin directory&gt;." />
+    <Message Importance="normal" Text="Building against the EPLAN API in $(EplanBinDir)" />
+  </Target>
+</Project>

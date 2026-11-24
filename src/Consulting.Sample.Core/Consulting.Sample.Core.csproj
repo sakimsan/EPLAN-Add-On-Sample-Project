@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    EPLAN-independent logic of the add-in: the rules of every function (what changes, what is skipped and why),
+    settings, localised texts and the logic of the registration program. It references no EPLAN assembly, so every
+    rule is unit-tested without EPLAN; the add-in only reads the project, applies the plan and shows the result.
+
+    The assembly name carries the add-in's own name: other Consulting add-ins ship a "Consulting.<Name>.Core" of their
+    own, and EPLAN loads all add-ins into one process, where two assemblies of the same name would bind to each other.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Consulting.Sample.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Consulting.Sample.Core.Tests" />
+  </ItemGroup>
+</Project>

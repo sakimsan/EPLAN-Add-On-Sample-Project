@@ -1,0 +1,61 @@
+<Project>
+  <!--
+    Repository-wide build settings. Every project inherits these, so individual
+    .csproj files only state what actually differs (target framework, references).
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The add-in runs inside EPLAN's 64-bit process; never let AnyCPU prefer 32 bit. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <Company>EPLAN</Company>
+    <Product>EPLAN Consulting</Product>
+    <Copyright>Copyright © EPLAN</Copyright>
+    <!--
+      The one place of the version. Raise it for every release (major.minor.patch): Windows Installer replaces an
+      installed add-in only with a higher version. tools\build-installer.ps1 reads it from here.
+    -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!--
+    Location of the EPLAN API assemblies. Without an explicit value the newest EPLAN Platform installed under
+    "C:\Program Files\EPLAN\Platform\<version>" is used (the folders are listed in ascending order, the last one wins).
+    Override on the command line (dotnet build -p:EplanBinDir=...) or with an environment variable of the same name to
+    build against a particular EPLAN version.
+  -->
+  <PropertyGroup Condition="'$(EplanBinDir)' == ''">
+    <_EplanProgramFiles>$(ProgramW6432)</_EplanProgramFiles>
+    <_EplanProgramFiles Condition="'$(_EplanProgramFiles)' == ''">C:\Program Files</_EplanProgramFiles>
+    <_EplanPlatformRoot>$(_EplanProgramFiles)\EPLAN\Platform</_EplanPlatformRoot>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EplanBinDir)' == '' and Exists('$(_EplanPlatformRoot)')">
+    <_EplanPlatforms>$([System.IO.Directory]::GetDirectories('$(_EplanPlatformRoot)'))</_EplanPlatforms>
+    <_EplanNewestPlatform>$(_EplanPlatforms.Substring($([MSBuild]::Add($(_EplanPlatforms.LastIndexOf(';')), 1))))</_EplanNewestPlatform>
+    <EplanBinDir>$(_EplanNewestPlatform)\Bin</EplanBinDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EplanBinDir)' == ''">
+    <EplanBinDir>C:\Program Files\EPLAN\Platform\2027.0.3\Bin</EplanBinDir>
+  </PropertyGroup>
+
+  <!--
+    The commit a build comes from goes into the informational version ("1.0.0+1a2b3c4d5e", "-dirty" with uncommitted
+    changes), so the version shown in EPLAN names the exact code the user ran. Without git the version stays plain.
+  -->
+  <Target Name="ConsultingSourceRevision" BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo;AddSourceRevisionToInformationalVersion" Condition="'$(SourceRevisionId)' == ''">
+    <Exec Command="git describe --always --dirty --abbrev=10 --exclude=*" WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low" EchoOff="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="ConsultingRevision" />
+      <Output TaskParameter="ExitCode" PropertyName="ConsultingRevisionExit" />
+    </Exec>
+    <PropertyGroup Condition="'$(ConsultingRevisionExit)' == '0'">
+      <SourceRevisionId>$(ConsultingRevision)</SourceRevisionId>
+    </PropertyGroup>
+  </Target>
+</Project>
