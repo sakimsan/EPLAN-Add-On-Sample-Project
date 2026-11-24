@@ -1,0 +1,58 @@
+{
+  // Menu "Terminal > Run Task…" (Ctrl+Shift+P, "Tasks: Run Task"): the everyday commands without typing them.
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "presentation": {
+    "reveal": "always",
+    "panel": "dedicated",
+    "clear": true
+  },
+  "tasks": [
+    {
+      "label": "1 Umgebung prüfen",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools\\check-environment.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "2 Bauen",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "Consulting.Sample.slnx", "--nologo"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "3 Testen",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "--solution", "Consulting.Sample.slnx", "--nologo"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "4 In EPLAN kopieren (EPLAN neu starten)",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools\\deploy.ps1", "-RestartEplan"],
+      "problemMatcher": []
+    },
+    {
+      "label": "5 In EPLAN kopieren und registrieren (erstes Mal, EPLAN geschlossen)",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools\\deploy.ps1", "-Register"],
+      "problemMatcher": []
+    },
+    {
+      "label": "6 Installer (MSI) bauen",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools\\build-installer.ps1"],
+      "problemMatcher": []
+    }
+  ]
+}
