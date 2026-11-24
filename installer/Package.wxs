@@ -1,4 +1,4 @@
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <!--
     EPLAN Consulting Sample (ribbon tab "Consulting Sample"), dual-purpose package: the first page offers
       - "just for you" (default, no administrator rights) into %LOCALAPPDATA%\EPLAN Consulting Sample, or
@@ -33,6 +33,30 @@
     <!-- Shown in Settings > Apps; describe in one sentence what the add-in does for the customer. -->
     <Property Id="ARPCOMMENTS" Value="Add-in für EPLAN Electric P8 (Registerkarte Consulting Sample)." />
     <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!--
+      A running EPLAN holds the add-in's assembly, so an update or removal must not run while EPLAN is open. Windows
+      Installer's own answer, the Restart Manager, offers to close EPLAN by itself: EPLAN does not end on that request
+      (unsaved work, its own dialogs), and the setup then waits without a way to cancel. The Restart Manager is therefore
+      off, and the setup asks the user to close EPLAN (Retry / Cancel) before it changes anything. Silent installations
+      stop the same way while EPLAN runs. Found in the Muster Anlagenbau add-in (up to 1.1.1 an update hung; fixed in 1.1.2).
+    -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+    <util:CloseApplication Id="CloseEplan" Target="EPLAN.exe" PromptToContinue="yes" RebootPrompt="no"
+                           CloseMessage="no" EndSessionMessage="no" Property="EPLANSTILLRUNNING"
+                           Description="EPLAN läuft und verwendet das Add-in EPLAN Consulting Sample. Bitte speichern Sie Ihre Arbeit, schließen Sie EPLAN und klicken Sie dann auf „Wiederholen“. „Abbrechen“ beendet das Setup, ohne etwas zu ändern." />
+    <!--
+      The check must come before InstallValidate: there Windows Installer looks for the processes that use the package's
+      files, and with EPLAN running that search hung without end in EPLAN 2027.0.3 (verified; Cancel had no effect).
+      WiX schedules the check after it by default.
+    -->
+    <!-- "Ignore" in the prompt, or a silent installation, with EPLAN still running: stop here instead of hanging. -->
+    <CustomAction Id="EplanStillRunning"
+                  Error="EPLAN läuft noch. Das Setup wurde beendet, ohne etwas zu ändern. Schließen Sie EPLAN und starten Sie das Setup erneut." />
+    <InstallExecuteSequence>
+      <Custom Action="override Wix4CloseApplications_$(sys.BUILDARCHSHORT)" Before="InstallValidate" />
+      <Custom Action="EplanStillRunning" After="Wix4CloseApplications_$(sys.BUILDARCHSHORT)" Condition="EPLANSTILLRUNNING" />
+    </InstallExecuteSequence>
 
     <!-- Windows Installer redirects ProgramFiles64Folder per user; the folder is set explicitly for both scopes below. -->
     <StandardDirectory Id="ProgramFiles64Folder">

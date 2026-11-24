@@ -18,10 +18,17 @@
       paths and RemoveFolder entries for roaming profiles; they do not apply to files under the local (non-roaming)
       profile. ICE57 flags the Start menu component, whose folder and HKMU key path follow the chosen scope by design.
     -->
-    <SuppressIces>ICE38;ICE57;ICE64;ICE91</SuppressIces>
+    <!--
+      ICE105 flags the deferred part of WiX's CloseApplication, which runs without impersonation. It only acts for
+      elevated close messages or process termination, which this package does not use; per-user installation, upgrade
+      and removal with it were verified (Muster Anlagenbau add-in 1.1.2).
+    -->
+    <SuppressIces>ICE38;ICE57;ICE64;ICE91;ICE105</SuppressIces>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <!-- CloseApplication: asks the user to close EPLAN before files the running EPLAN holds are replaced. -->
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
   </ItemGroup>
 </Project>
