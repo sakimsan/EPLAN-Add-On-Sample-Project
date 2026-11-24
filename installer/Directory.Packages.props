@@ -1,0 +1,6 @@
+<Project>
+  <!-- WiX packages are versioned in the installer project itself (not part of central package management). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

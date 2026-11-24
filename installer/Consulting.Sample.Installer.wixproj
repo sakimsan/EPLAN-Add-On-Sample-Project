@@ -1,0 +1,27 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    MSI package of EPLAN Consulting Sample, built by tools\build-installer.ps1 from a staging folder:
+      <StagingDir>\AddIn    the add-in (framework-dependent: runs inside EPLAN's .NET runtime)
+      <StagingDir>\Tools    the registration program (framework-dependent: EPLAN 2027 needs the same .NET 8 runtime)
+    WiX 5 is used on purpose: it is licensed under MS-RL without the maintenance fee WiX 6 introduced.
+  -->
+  <PropertyGroup>
+    <OutputName>EPLAN-Consulting-Sample-$(ProductVersion)</OutputName>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">1.0.0</ProductVersion>
+    <StagingDir Condition="'$(StagingDir)' == ''">..\artifacts\installer\staging</StagingDir>
+    <DefineConstants>ProductVersion=$(ProductVersion);StagingDir=$(StagingDir)</DefineConstants>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- The users work in German; WixUI ships the German dialog texts. -->
+    <Cultures>de-DE</Cultures>
+    <!--
+      Dual-purpose package (just me into %LOCALAPPDATA% or all users into Program Files). ICE38/64/91 demand registry key
+      paths and RemoveFolder entries for roaming profiles; they do not apply to files under the local (non-roaming)
+      profile. ICE57 flags the Start menu component, whose folder and HKMU key path follow the chosen scope by design.
+    -->
+    <SuppressIces>ICE38;ICE57;ICE64;ICE91</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

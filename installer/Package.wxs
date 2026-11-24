@@ -1,0 +1,124 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!--
+    EPLAN Consulting Sample (ribbon tab "Consulting Sample"), dual-purpose package: the first page offers
+      - "just for you" (default, no administrator rights) into %LOCALAPPDATA%\EPLAN Consulting Sample, or
+      - "for all users" ("Advanced", administrator rights) into %ProgramFiles%\EPLAN Consulting Sample.
+    Silent: msiexec /i <msi> /qn MSIINSTALLPERUSER=1 (just me) or ALLUSERS=1 (all users).
+
+    Layout: AddIn\ holds the add-in EPLAN loads (framework-dependent, it runs in EPLAN's .NET runtime), Tools\ the
+    registration program. Nothing is written into the installation folder at run time; settings and logs are per user
+    (%APPDATA% and %LOCALAPPDATA%\EPLAN Consulting Sample), so a read-only per-machine folder works. The per-user folder
+    is the one tools\deploy.ps1 uses, so an add-in registered from there stays registered.
+
+    The UpgradeCode identifies this add-in for Windows Installer. tools\setup-addin.ps1 gives every add-in made from the
+    template its own; after that it NEVER changes: every new version replaces the installed one of the same scope
+    (MajorUpgrade). Two add-ins with the same UpgradeCode would uninstall each other.
+
+    EPLAN keeps its add-in list per Windows user: every user registers the add-in once (finish page or Start menu), and
+    again after an EPLAN update. The user's logs and settings are never removed.
+  -->
+  <Package
+      Name="EPLAN Consulting Sample"
+      Manufacturer="EPLAN Consulting"
+      Version="$(var.ProductVersion)"
+      UpgradeCode="26A73A0E-1015-417D-B9D9-C90B7ED66B06"
+      Scope="perUserOrMachine"
+      Codepage="1252"
+      Language="1031"
+      Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von [ProductName] ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Shown in Settings > Apps; describe in one sentence what the add-in does for the customer. -->
+    <Property Id="ARPCOMMENTS" Value="Add-in für EPLAN Electric P8 (Registerkarte Consulting Sample)." />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- Windows Installer redirects ProgramFiles64Folder per user; the folder is set explicitly for both scopes below. -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="APPLICATIONFOLDER" Name="EPLAN Consulting Sample">
+        <Directory Id="AddInFolder" Name="AddIn" />
+        <Directory Id="ToolsFolder" Name="Tools" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ConsultingMenuFolder" Name="EPLAN Consulting Sample" />
+    </StandardDirectory>
+
+    <!-- Every file of the staging folder (built by tools\build-installer.ps1) is installed; nothing is listed by hand. -->
+    <ComponentGroup Id="AddInFiles" Directory="AddInFolder">
+      <Files Include="$(var.StagingDir)\AddIn\**" />
+    </ComponentGroup>
+    <ComponentGroup Id="ToolsFiles" Directory="ToolsFolder">
+      <Files Include="$(var.StagingDir)\Tools\**" />
+    </ComponentGroup>
+
+    <!--
+      Start menu (the current user's or all users', following the scope): register the add-in again (each user once, and
+      after an EPLAN update). HKMU is HKCU or HKLM, following the scope.
+    -->
+    <Component Id="StartMenuShortcuts" Directory="ConsultingMenuFolder">
+      <Shortcut Id="RegisterShortcut"
+                Name="Consulting Sample in EPLAN registrieren"
+                Description="Startet EPLAN und registriert das Add-in EPLAN Consulting Sample für den angemeldeten Benutzer."
+                Target="[ToolsFolder]Consulting.Sample.Register.exe"
+                WorkingDirectory="ToolsFolder" />
+      <RemoveFolder Id="RemoveStartMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKMU" Key="Software\EPLAN Consulting Sample" Name="InstallFolder" Type="string" Value="[APPLICATIONFOLDER]" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="Main" Title="EPLAN Consulting Sample" Level="1" AllowAbsent="no">
+      <ComponentGroupRef Id="AddInFiles" />
+      <ComponentGroupRef Id="ToolsFiles" />
+      <ComponentRef Id="StartMenuShortcuts" />
+    </Feature>
+
+    <!--
+      Default folders per scope, which WixUI_Advanced copies into APPLICATIONFOLDER (dialog or silent install). The
+      per-user default is %LOCALAPPDATA%\EPLAN Consulting Sample (as tools\deploy.ps1) instead of WixUI's %LOCALAPPDATA%\Apps.
+    -->
+    <SetProperty Id="WixPerUserFolder" Value="[LocalAppDataFolder]EPLAN Consulting Sample\" After="WixSetDefaultPerUserFolder" Sequence="both" />
+    <!--
+      Not [ProgramFiles64Folder]: the dialog computes the folder while the package is still in its default per-user
+      context, where Windows redirects that folder to %LOCALAPPDATA%\Programs. ProgramW6432 is always C:\Program Files.
+    -->
+    <SetProperty Id="WixPerMachineFolder" Value="[%ProgramW6432]\EPLAN Consulting Sample\" After="WixSetDefaultPerMachineFolder" Sequence="both" />
+    <!--
+      WixUI picks the per-machine folder whenever the user may elevate, even when Windows installs per user (ALLUSERS=2
+      with MSIINSTALLPERUSER=1, e.g. an administrator's silent install without ALLUSERS=1): keep scope and folder in line.
+    -->
+    <SetProperty Id="APPLICATIONFOLDER" Action="CnSetPerUserFolderForPerUserContext" Value="[WixPerUserFolder]"
+                 After="WixSetPerMachineFolder" Sequence="both"
+                 Condition="ACTION = &quot;INSTALL&quot; AND ALLUSERS = 2 AND MSIINSTALLPERUSER = 1 AND APPLICATIONFOLDER = WixPerMachineFolder" />
+    <!--
+      Interactive default "just for you": with the package default ALLUSERS=2 the first dialog would announce an
+      installation for all users and show the UAC shield. "Advanced" still offers all users (ALLUSERS=1) to administrators.
+    -->
+    <SetProperty Id="ALLUSERS" Action="CnDefaultToPerUser" Value="[CN_NONE]" Before="CostInitialize" Sequence="ui"
+                 Condition="NOT Installed AND WixAppFolder = &quot;WixPerUserFolder&quot;" />
+
+    <!--
+      Finish page: optionally register the add-in for the user running the setup. Runs unelevated in the user's context
+      (also after an installation for all users), because EPLAN keeps its add-ins per user.
+    -->
+    <CustomAction Id="RegisterAddIn"
+                  Directory="ToolsFolder"
+                  ExeCommand="&quot;[ToolsFolder]Consulting.Sample.Register.exe&quot;"
+                  Execute="immediate"
+                  Impersonate="yes"
+                  Return="asyncNoWait" />
+
+    <!-- WixUI_Advanced: "just for you" (default) or "for all users", with optional folder selection. -->
+    <Property Id="ApplicationFolderName" Value="EPLAN Consulting Sample" />
+    <Property Id="WixAppFolder" Value="WixPerUserFolder" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Add-in jetzt in EPLAN registrieren (startet EPLAN)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <WixVariable Id="WixUILicenseRtf" Value="Notes.rtf" />
+    <ui:WixUI Id="WixUI_Advanced" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="RegisterAddIn"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+</Wix>

@@ -1,0 +1,3 @@
+<Project>
+  <!-- The installer is not a .NET project: it deliberately does not inherit the repository's C# build settings. -->
+</Project>
