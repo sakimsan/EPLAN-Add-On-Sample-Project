@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build:*)",
+      "Bash(dotnet test:*)",
+      "Bash(dotnet restore:*)",
+      "Bash(dotnet publish:*)",
+      "Bash(dotnet --list-sdks:*)",
+      "Bash(dotnet --list-runtimes:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git mv:*)",
+      "Bash(git rm:*)",
+      "Bash(git tag:*)",
+      "Bash(git config user.name:*)",
+      "Bash(git config user.email:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\check-environment.ps1:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/check-environment.ps1:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\setup-addin.ps1 -Status:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup-addin.ps1 -Status:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\build-installer.ps1:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-installer.ps1:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(taskkill:*)",
+      "Bash(Stop-Process:*)"
+    ]
+  }
+}
