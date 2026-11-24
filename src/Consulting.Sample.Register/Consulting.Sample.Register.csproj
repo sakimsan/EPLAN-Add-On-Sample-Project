@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Registers the installed add-in in EPLAN for the current Windows user: finds the newest EPLAN 2027+ installation in
+    the registry and starts it with EPLAN's documented registration action. Started by the installer's finish page and
+    by the Start menu entry (every user once, and again after an EPLAN update).
+
+    Framework-dependent on purpose: EPLAN 2027 itself runs on the shared .NET 8 desktop runtime, so every computer the
+    add-in is useful on already has it, and the program stays a few hundred kilobytes.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Consulting.Sample.Register</RootNamespace>
+    <AssemblyName>Consulting.Sample.Register</AssemblyName>
+    <AssemblyTitle>EPLAN Consulting Sample – Registrierung</AssemblyTitle>
+    <!-- Runs on the newest installed .NET desktop runtime from 8 on, like EPLAN's own assemblies (rollForward Major). -->
+    <RollForward>Major</RollForward>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Consulting.Sample.Core\Consulting.Sample.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The WPF SDK drops System.IO from the implicit usings. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+</Project>

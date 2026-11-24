@@ -6,6 +6,9 @@
     <Project Path="src/Consulting.Sample.Core/Consulting.Sample.Core.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Consulting.Sample.Register/Consulting.Sample.Register.csproj">
+      <Platform Project="x64" />
+    </Project>
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Consulting.Sample.Core.Tests/Consulting.Sample.Core.Tests.csproj">
