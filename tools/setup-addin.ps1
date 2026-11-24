@@ -258,7 +258,8 @@ if ($DryRun) {
 $readmeTemplate = Join-Path $root 'tools\templates\README.md'
 if (Test-Path $readmeTemplate) {
     if ($isRepository) {
-        Invoke-Git @('rm', '-q', 'README.md') | Out-Null
+        # -f: the template's README was just changed by the renaming above; it is replaced anyway.
+        Invoke-Git @('rm', '-q', '-f', 'README.md') | Out-Null
         Invoke-Git @('mv', 'tools/templates/README.md', 'README.md') | Out-Null
     }
     else {
