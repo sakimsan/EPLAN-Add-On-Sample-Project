@@ -1,0 +1,13 @@
+# Text files are stored with LF and checked out with the platform's line endings (CRLF on Windows, see .editorconfig).
+* text=auto
+
+# PowerShell and batch files always use CRLF, also when the repository is checked out elsewhere.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+
+# EPLAN project archives, images and installers are binary.
+*.zw1 binary
+*.png binary
+*.ico binary
+*.dll binary
+*.msi binary
