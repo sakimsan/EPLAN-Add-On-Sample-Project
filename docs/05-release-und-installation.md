@@ -5,7 +5,7 @@
 In Claude Code:
 
 ```text
-/release
+Erstelle eine neue Version mit Installer für den Kunden.
 ```
 
 Claude schlägt die neue Versionsnummer vor (Fehlerbehebung → 1.0.1, neue Funktion → 1.1.0), trägt die Änderungen in
@@ -63,8 +63,8 @@ nach etwa einer Sekunde mit Code **1603** ab, ohne etwas zu ändern – dann EPL
 
 ### Update
 
-Neues MSI einfach ausführen (EPLAN geschlossen – sonst fragt das Setup danach, siehe oben). Es ersetzt die alte Version; die Registrierung in EPLAN, die
-Einstellungen und das Protokoll bleiben erhalten.
+Neues MSI einfach ausführen (EPLAN geschlossen – sonst fragt das Setup danach, siehe oben). Es ersetzt die alte
+Version; die Registrierung in EPLAN, die Einstellungen und das Protokoll bleiben erhalten.
 
 ### Deinstallation
 

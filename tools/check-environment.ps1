@@ -107,7 +107,7 @@ if (-not $addInInfo) {
     Write-Check 'FEHLT' 'src\*\AddInInfo.cs nicht gefunden' 'Ist das der richtige Ordner?'
 }
 elseif (Select-String -Path $addInInfo.FullName -SimpleMatch "ActionName = `"$templateAction`"" -Quiet) {
-    Write-Check 'HINWEIS' 'Das Add-in ist noch nicht für einen Kunden eingerichtet (Name "Sample").' 'In Claude Code: /einrichten   oder: powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup-addin.ps1 -Name <Kunde>'
+    Write-Check 'HINWEIS' 'Das Add-in ist noch nicht für einen Kunden eingerichtet (Name "Sample").' 'In Claude Code: "Richte das Add-in für den Kunden <Kunde> ein."   oder: powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup-addin.ps1 -Name <Kunde>'
 }
 else {
     $product = (Select-String -Path $addInInfo.FullName -Pattern 'ProductName = "([^"]+)"').Matches[0].Groups[1].Value

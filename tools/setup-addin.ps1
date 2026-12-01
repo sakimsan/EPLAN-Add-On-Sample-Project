@@ -322,4 +322,4 @@ README.md now describes the add-in; the guide stays in docs.
 
 Write-Host ''
 Write-Host "Fertig: $($values.Product) ist eingerichtet." -ForegroundColor Green
-Write-Host 'Nächster Schritt: die erste eigene Funktion beschreiben (in Claude Code: /funktion).'
+Write-Host 'Nächster Schritt: in Claude Code die erste eigene Funktion beschreiben ("Neue Funktion: ...", siehe README).'

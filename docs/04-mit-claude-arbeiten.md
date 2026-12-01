@@ -23,9 +23,10 @@ Beschreiben Sie in EPLAN-Begriffen, nicht in Programmierbegriffen. Hilfreich sin
 ### Beispiel
 
 ```text
-/funktion Für alle Geräte (Funktionen) des markierten Projekts soll geprüft werden, ob ein Artikel hinterlegt ist.
-Ergebnis als Tabelle mit Seite, BMK und Hinweis, als CSV exportierbar. Es wird nichts geändert. Geräte, die nur in
-der 3D-Montageansicht platziert sind, sollen markiert werden. Testprojekt: eine Kopie meines Demoprojekts.
+Neue Funktion: Für alle Geräte (Funktionen) des markierten Projekts soll geprüft werden, ob ein Artikel
+hinterlegt ist. Ergebnis als Tabelle mit Seite, BMK und Hinweis, als CSV exportierbar. Es wird nichts geändert.
+Geräte, die nur in der 3D-Montageansicht platziert sind, sollen markiert werden. Testprojekt: eine Kopie meines
+Demoprojekts. Stell mir Rückfragen und zeig mir den Plan, bevor du baust.
 ```
 
 Claude stellt dann noch gezielte Rückfragen und schlägt einen Plan vor. **Lesen Sie den Plan** und sagen Sie
@@ -33,8 +34,8 @@ Claude stellt dann noch gezielte Rückfragen und schlägt einen Plan vor. **Lese
 
 ## Rückmeldung nach dem Test
 
-Nach `/testen` probieren Sie die Funktion in EPLAN aus. Schreiben Sie Claude dann, **was Sie gemacht und gesehen
-haben**:
+Schreiben Sie „Bring das Add-in in mein EPLAN, damit ich es testen kann.“ und probieren Sie die Funktion nach Claudes
+Testliste aus. Schreiben Sie Claude dann, **was Sie gemacht und gesehen haben**:
 
 - ✅ „Funktioniert. Die Schaltfläche soll aber ‚Kennzeichen übernehmen‘ heißen.“
 - ✅ „Bei Seite =A1/3 kam: ‚EPLAN hat den neuen Namen abgelehnt: …‘. Die Seite gibt es doppelt.“
@@ -79,5 +80,5 @@ Claude liest zusätzlich das Protokoll des Add-ins und sieht, was im Hintergrund
 | eine Änderung zurücknehmen | „Nimm die letzte Änderung an der Vorschau wieder zurück.“ |
 | den Text einer Meldung ändern | „Die Meldung ‚…‘ soll lauten: ‚…‘.“ |
 | das Beispiel loswerden | „Entferne die Beispielfunktion Seitenbeschreibungen.“ |
-| den Installer | `/release` |
-| ein Problem melden | `/fehler Beim Klick auf … kam die Meldung …` |
+| den Installer | „Erstelle eine neue Version mit Installer für den Kunden.“ |
+| ein Problem melden | „Problem: Beim Klick auf … kam die Meldung … Protokoll: <Pfad>“ |

@@ -13,23 +13,86 @@ steckt in der Vorlage und in den Regeln für Claude ([`CLAUDE.md`](CLAUDE.md)).
 | | Schritt | Wie |
 |---|---|---|
 | 1 | **Programme installieren** (einmalig) | EPLAN 2027, VS Code mit Claude Code, Git, .NET SDK 10 – siehe [Erste Schritte](docs/01-erste-schritte.md) |
-| 2 | **Vorlage forken** (pro Add-in) | GitLab > *Forken*, dann in VS Code öffnen |
-| 3 | **Einrichten** | In Claude Code: `/einrichten <Kunde>` |
-| 4 | **Funktionen beschreiben und testen** | `/funktion <was soll passieren>`, dann `/testen` |
-| 5 | **Ausliefern** | `/release` → fertiges MSI für den Kunden |
+| 2 | **Vorlage forken** (pro Add-in) | GitLab > *Forken*, als Namen den Kunden angeben (z. B. `consulting-muster-anlagenbau`), dann in VS Code öffnen |
+| 3 | **Einrichten** | In Claude Code den Prompt *Einrichten* (unten) abschicken |
+| 4 | **Funktionen beschreiben und testen** | Prompts *Neue Funktion* und *In EPLAN testen* |
+| 5 | **Ausliefern** | Prompt *Neue Version* → fertiges MSI für den Kunden |
 
 **Neu hier? Beginnen Sie mit [docs/01-erste-schritte.md](docs/01-erste-schritte.md).**
+
+## Prompts für Claude Code
+
+Kopieren, die Teile in `<…>` ersetzen, in Claude Code abschicken. Eigene Worte gehen genauso: Was hinter jedem
+Schritt steckt (Rückfragen, Tests, Commits, Sicherheitsabfragen), kennt Claude aus [`CLAUDE.md`](CLAUDE.md).
+
+**Einrichten** – einmal, direkt nach dem Forken:
+
+```text
+Richte das Add-in für den Kunden <Kundenname> ein.
+```
+
+> Der Name beim Forken benennt nur das GitLab-Projekt. Im Add-in selbst stehen danach noch die Namen der Vorlage
+> („Sample“), und zwei Add-ins mit denselben Namen würden sich beim Kunden gegenseitig ersetzen. Claude leitet die
+> Namen aus dem Fork-Namen ab und fragt nur einmal nach, wie der Kunde geschrieben wird (z. B. `ABC` oder `Abc`,
+> `Müller` oder `Mueller`).
+
+**Neue Funktion:**
+
+```text
+Neue Funktion: <Was soll in EPLAN passieren? Mit welchen Objekten (Seiten, Geräte, Artikel …),
+in welchem Projekt bzw. für welche Auswahl?>
+Sonderfälle: <z. B. schreibgeschützte Seiten überspringen, leere Werte nicht ändern>.
+Vorschau vor dem Ändern: <ja/nein>.
+Stell mir Rückfragen und zeig mir den Plan, bevor du baust.
+```
+
+Wie eine gute Beschreibung aussieht, steht in [Mit Claude Code arbeiten](docs/04-mit-claude-arbeiten.md).
+
+**In EPLAN testen:**
+
+```text
+Bring das Add-in in mein EPLAN, damit ich es testen kann.
+```
+
+**Rückmeldung nach dem Test:**
+
+```text
+Getestet mit <Projektkopie>: Ich habe <was geklickt> – passiert ist <was, Meldung im Wortlaut>.
+Erwartet hatte ich <was>.
+```
+
+**Problem oder Fehlermeldung** (auch vom Kunden):
+
+```text
+Problem: <was passiert ist, Fehlermeldung im Wortlaut>. Protokoll: <Pfad zur .log-Datei>.
+Finde die Ursache und behebe sie.
+```
+
+**Neue Version für den Kunden:**
+
+```text
+Erstelle eine neue Version mit Installer für den Kunden.
+```
+
+**Weitere:**
+
+| Sie möchten … | Prompt |
+|---|---|
+| prüfen, ob auf dem Rechner alles da ist | „Prüfe bitte, ob auf meinem Rechner alles installiert ist.“ |
+| die Arbeit im GitLab sichern | „Lade alles ins GitLab hoch.“ |
+| wissen, was das Add-in kann | „Was kann das Add-in im Moment?“ |
+| das Beispiel loswerden (wenn die eigenen Funktionen fertig sind) | „Entferne die Beispielfunktion Seitenbeschreibungen.“ |
 
 ## Was die Vorlage mitbringt
 
 - **Fertiges, lauffähiges Add-in** mit eigener Registerkarte und einer Beispielfunktion
   (*Seitenbeschreibungen bereinigen* – mit Vorschau, einem Rückgängig-Schritt, Einstellungen und Ergebnisfenster),
   die als Muster für jede neue Funktion dient.
-- **Ein Befehl zum Einrichten** (`/einrichten`): vergibt eindeutige Namen, damit mehrere Add-ins aus dieser Vorlage
-  beim selben Kunden nebeneinander laufen.
-- **Regeln für Claude Code** (`CLAUDE.md`): Architektur, EPLAN-API-Besonderheiten, Kommentare, professionelle
-  englische Commits mit Ihnen als einzigem Autor – automatisch, ohne dass Sie sie jedes Mal erklären.
-- **Kurzbefehle** für den Alltag: `/einrichten`, `/funktion`, `/testen`, `/fehler`, `/release`.
+- **Einrichten in einem Schritt**: vergibt eindeutige Namen, damit mehrere Add-ins aus dieser Vorlage beim selben
+  Kunden nebeneinander laufen.
+- **Regeln für Claude Code** (`CLAUDE.md`): Architektur, EPLAN-API-Besonderheiten, Abläufe für Einrichten, neue
+  Funktion, Test, Fehlersuche und Release, Kommentare, professionelle englische Commits mit Ihnen als einzigem Autor –
+  automatisch, ohne dass Sie sie jedes Mal erklären.
 - **Sicherungen**: Der Installer lässt sich erst nach dem Einrichten bauen, Tests laufen vor jedem Build des
   Installers, EPLAN wird nie ungefragt geschlossen.
 
@@ -54,7 +117,7 @@ tests/Consulting.Sample.Core.Tests  automatische Tests
 installer/                          MSI (WiX 5)
 tools/                              Skripte: einrichten, prüfen, in EPLAN kopieren, Installer bauen
 docs/                               Anleitung
-CLAUDE.md, .claude/                 Regeln und Kurzbefehle für Claude Code
+CLAUDE.md, .claude/                 Regeln und Einstellungen für Claude Code
 ```
 
 Voraussetzungen zum Entwickeln: Windows, EPLAN Platform 2027 (Electric P8) mit API-Lizenz, .NET SDK 10, Git,

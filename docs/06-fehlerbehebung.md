@@ -1,7 +1,7 @@
 # 6 · Fehlerbehebung
 
-In fast allen Fällen genügt es, Claude Code das Problem zu schildern (`/fehler …`). Diese Tabelle hilft, wenn Sie
-selbst nachsehen möchten.
+In fast allen Fällen genügt es, Claude Code das Problem zu schildern („Problem: … Protokoll: …“). Diese Tabelle
+hilft, wenn Sie selbst nachsehen möchten.
 
 ## Beim Entwickeln
 
@@ -11,9 +11,9 @@ selbst nachsehen möchten.
 | `EPLAN API assemblies not found in '…'` | EPLAN 2027 ist nicht (im Standardordner) installiert. | EPLAN installieren, oder den Ordner angeben: `dotnet build -p:EplanBinDir="D:\EPLAN\Platform\2027.0.3\Bin"`. |
 | `dotnet` wird nicht gefunden / `A compatible .NET SDK was not found` | .NET SDK 10 fehlt. | `winget install Microsoft.DotNet.SDK.10`, VS Code neu starten. |
 | `Git kennt Ihren Namen noch nicht` | Git-Autor nicht eingestellt. | Siehe [Erste Schritte](01-erste-schritte.md#git-einmalig-ihren-namen-sagen). |
-| `Das Add-in trägt noch die Namen der Vorlage` | Installer der nicht eingerichteten Vorlage. | `/einrichten`. |
+| `Das Add-in trägt noch die Namen der Vorlage` | Installer der nicht eingerichteten Vorlage. | Claude: „Richte das Add-in für den Kunden … ein.“ |
 | `Es gibt uncommittete Änderungen` (beim Einrichten) | Im Ordner wurde schon etwas geändert. | Claude fragen: „Was ist geändert?“, dann committen oder verwerfen lassen. |
-| `Kopieren fehlgeschlagen (robocopy …)` | EPLAN hat das Add-in geladen und sperrt die Datei. | `/testen` (Claude schließt EPLAN nach Rückfrage) oder EPLAN selbst schließen. |
+| `Kopieren fehlgeschlagen (robocopy …)` | EPLAN hat das Add-in geladen und sperrt die Datei. | Claude: „Bring das Add-in in mein EPLAN …“ (Claude schließt EPLAN nach Rückfrage) oder EPLAN selbst schließen. |
 | `EPLAN hat sich nicht innerhalb von zwei Minuten geschlossen` | In EPLAN ist ein Dialog offen. | Dialog in EPLAN schließen, erneut versuchen. |
 | Dateien mit ZIP heruntergeladen, Skripte starten nicht | Windows markiert Dateien aus dem Internet. | Im Terminal im Ordner: `Get-ChildItem -Recurse \| Unblock-File`. |
 
@@ -29,13 +29,13 @@ selbst nachsehen möchten.
 
 | Was Sie sehen | Ursache | Lösung |
 |---|---|---|
-| Die Registerkarte erscheint nicht | Add-in nicht registriert, oder EPLAN wurde nach der Registrierung nicht neu gestartet. | *Datei > Extras > Schnittstellen > API-Add-ins*: steht es in der Liste und ist es geladen? Sonst `/testen` (registriert beim ersten Mal) bzw. beim Kunden der Startmenü-Eintrag „… in EPLAN registrieren“. |
+| Die Registerkarte erscheint nicht | Add-in nicht registriert, oder EPLAN wurde nach der Registrierung nicht neu gestartet. | *Datei > Extras > Schnittstellen > API-Add-ins*: steht es in der Liste und ist es geladen? Sonst Claude: „Bring das Add-in in mein EPLAN …“ (registriert beim ersten Mal) bzw. beim Kunden der Startmenü-Eintrag „… in EPLAN registrieren“. |
 | Registerkarte erscheint erst nach einigen Sekunden | Normal: das Add-in wartet, bis EPLAN sein gespeichertes Menüband geladen hat. | – |
 | Registerkarte fehlt nach EPLAN-Update | EPLAN führt Add-ins pro Version und Benutzer. | Startmenü-Eintrag „… in EPLAN registrieren“. |
 | Nach Registrierung bei laufendem EPLAN keine Registerkarte | EPLAN baut Menübänder neuer Add-ins erst beim nächsten Start. | EPLAN neu starten. |
 | Meldung „Es ist kein Projekt ausgewählt“ | Im Seitennavigator ist kein Projekt markiert. | Projekt im Seitennavigator anklicken, erneut versuchen. |
 | Meldung „… ist schreibgeschützt geöffnet“ | Projekt nur lesend geöffnet. | Projekt schließen und ohne Schreibschutz öffnen. |
-| Meldung „Der Befehl ist fehlgeschlagen …“ | Ein Fehler im Add-in. | Protokolldatei an Claude geben: `/fehler` + Pfad der Datei. |
+| Meldung „Der Befehl ist fehlgeschlagen …“ | Ein Fehler im Add-in. | Claude schreiben, was passiert ist, mit dem Pfad der Protokolldatei (siehe unten). |
 | Add-in lädt nicht, Fehlermeldung beim EPLAN-Start | API-Lizenz fehlt, oder falsche EPLAN-Version (vor 2027). | Lizenz prüfen; EPLAN 2027 oder neuer. |
 
 ## Das Protokoll
@@ -51,7 +51,8 @@ Problem und jeden Fehler mit allen technischen Details. Für eine Fehleranalyse 
 und Claude geben:
 
 ```text
-/fehler Beim Kunden kam beim Klick auf "Übernehmen" eine Fehlermeldung. Protokoll: C:\Users\…\consulting-x-20270115.log
+Problem: Beim Kunden kam beim Klick auf "Übernehmen" eine Fehlermeldung. Protokoll: C:\Users\…\consulting-x-20270115.log
+Finde die Ursache und behebe sie.
 ```
 
 *Info* auf der Registerkarte zeigt die genaue Version sowie den Speicherort von Einstellungen und Protokoll.

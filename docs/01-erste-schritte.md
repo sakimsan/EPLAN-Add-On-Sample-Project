@@ -72,10 +72,12 @@ Ohne Claude geht das auch: *Terminal > Aufgabe ausführen… > 1 Umgebung prüfe
 Schreiben Sie in Claude Code:
 
 ```text
-/einrichten Muster Anlagenbau
+Richte das Add-in für den Kunden Muster Anlagenbau ein.
 ```
 
-Claude schlägt drei Namen vor und fragt nach Ihrer Bestätigung:
+Der Name, den Sie beim Forken angegeben haben, benennt nur das GitLab-Projekt. Im Add-in selbst stehen noch die Namen
+der Vorlage („Sample“). Claude leitet aus Ihrer Angabe bzw. dem Fork-Namen drei Namen ab und fragt einmal nach Ihrer
+Bestätigung (die Schreibweise des Kunden, z. B. Großbuchstaben und Umlaute, lässt sich nicht erraten):
 
 | Name | Beispiel | Wofür |
 |---|---|---|
@@ -98,7 +100,7 @@ Die Vorlage enthält eine fertige Beispielfunktion: **Seitenbeschreibungen berei
 und Leerzeichen am Anfang und Ende). Probieren Sie sie einmal aus, dann wissen Sie, wie ein fertiges Add-in aussieht:
 
 ```text
-/testen
+Bring das Add-in in mein EPLAN, damit ich es testen kann.
 ```
 
 Claude baut das Add-in, kopiert es in EPLAN (beim ersten Mal wird EPLAN dafür gestartet und das Add-in registriert)
@@ -113,21 +115,22 @@ und gibt Ihnen eine kurze Testanleitung. Nach einigen Sekunden erscheint in EPLA
 Beschreiben Sie, was das Add-in tun soll – so, wie Sie es einem Kollegen erklären würden:
 
 ```text
-/funktion Für alle Seiten des markierten Projekts soll das Objektkennzeichen aus Zusatzfeld 1 in den Seitennamen
-übernommen werden, damit der Seitenbaum strukturiert ist. Schreibgeschützte Seiten überspringen. Vorher eine Vorschau.
+Neue Funktion: Für alle Seiten des markierten Projekts soll das Objektkennzeichen aus Zusatzfeld 1 in den
+Seitennamen übernommen werden, damit der Seitenbaum strukturiert ist. Schreibgeschützte Seiten überspringen.
+Vorher eine Vorschau. Stell mir Rückfragen und zeig mir den Plan, bevor du baust.
 ```
 
 Claude stellt Rückfragen, schlägt einen Plan vor und baut die Funktion nach Ihrem **Ja**. Wie Sie gute
 Beschreibungen schreiben, steht in [04 · Mit Claude Code arbeiten](04-mit-claude-arbeiten.md).
 
-Danach: `/testen`, Rückmeldung an Claude geben, bis alles passt.
+Danach in EPLAN testen lassen (wie in Schritt 5) und Claude schreiben, was Sie gesehen haben, bis alles passt.
 
 ---
 
 ## Schritt 7: An den Kunden ausliefern
 
 ```text
-/release
+Erstelle eine neue Version mit Installer für den Kunden.
 ```
 
 Claude erhöht die Version, baut den Installer (`.msi`) und sagt Ihnen, wo er liegt. Wie der Kunde installiert, steht in
@@ -140,15 +143,8 @@ sie sichern oder mit Kollegen teilen möchten. Claude macht das nie ungefragt.
 
 ---
 
-## Überblick: die Befehle in Claude Code
+## Überblick
 
-| Befehl | Wann |
-|---|---|
-| `/einrichten <Kunde>` | Einmal pro neuem Add-in, direkt nach dem Forken/Herunterladen |
-| `/funktion <Beschreibung>` | Eine neue Funktion bauen lassen |
-| `/testen` | Das Add-in in EPLAN ausprobieren |
-| `/fehler <Beschreibung oder Protokoll>` | Etwas hat nicht funktioniert |
-| `/release` | Eine Version für den Kunden bauen |
-
-Sie können auch einfach normal schreiben („Die Schaltfläche soll anders heißen“, „Mach die Vorschau breiter“).
-Claude kennt die Regeln dieses Projekts aus der Datei `CLAUDE.md`.
+Alle Prompts zum Kopieren stehen in der [README](../README.md#prompts-für-claude-code). Sie können auch einfach normal
+schreiben („Die Schaltfläche soll anders heißen“, „Mach die Vorschau breiter“). Claude kennt die Abläufe und Regeln
+dieses Projekts aus der Datei `CLAUDE.md`.

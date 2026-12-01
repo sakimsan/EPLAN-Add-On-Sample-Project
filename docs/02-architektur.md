@@ -32,7 +32,7 @@ Die Architektur hat sich in Add-ins im Kundeneinsatz bewährt.
 | `installer/` | WiX-5-Projekt für das MSI, Hinweistext der ersten Installer-Seite (`Notes.rtf`). |
 | `tools/` | Skripte: einrichten, Umgebung prüfen, in EPLAN kopieren, Installer bauen. |
 | `docs/` | Diese Anleitung. |
-| `CLAUDE.md`, `.claude/` | Regeln und Kurzbefehle für Claude Code. |
+| `CLAUDE.md`, `.claude/` | Regeln, Abläufe und Einstellungen für Claude Code. |
 
 ## Warum die Trennung in Core und AddIn?
 

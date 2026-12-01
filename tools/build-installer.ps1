@@ -53,7 +53,7 @@ $templateAction = 'Consulting' + 'Sample'
 $addInInfo = Join-Path $root 'src\Consulting.Sample.Core\AddInInfo.cs'
 if (-not $AllowTemplate -and (Select-String -Path $addInInfo -SimpleMatch "ActionName = `"$templateAction`"" -Quiet)) {
     throw ('Das Add-in trägt noch die Namen der Vorlage ("Sample"). Richten Sie es zuerst für den Kunden ein: ' +
-        'powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup-addin.ps1 -Name <Kunde>  (in Claude Code: /einrichten)')
+        'powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup-addin.ps1 -Name <Kunde>  (in Claude Code: "Richte das Add-in für den Kunden <Kunde> ein.")')
 }
 
 # --- Version --------------------------------------------------------------------------------------------------------

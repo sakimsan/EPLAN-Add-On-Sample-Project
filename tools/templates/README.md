@@ -80,13 +80,35 @@ mitschicken.
 Dieses Add-in wurde aus der EPLAN-Add-in-Vorlage erstellt und wird mit Claude Code weiterentwickelt. Die Anleitung
 steht in [docs/](docs/), die Regeln für Claude Code in [CLAUDE.md](CLAUDE.md).
 
-| Aufgabe | In Claude Code | Ohne Claude Code |
-|---|---|---|
-| Umgebung prüfen | – | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-environment.ps1` |
-| Neue Funktion | `/funktion <Beschreibung>` | – |
-| In EPLAN testen | `/testen` | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\deploy.ps1 -RestartEplan` |
-| Version veröffentlichen | `/release` | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-installer.ps1` |
-| Bauen / Unit-Tests | – | `dotnet build` / `dotnet test` |
+Prompts für Claude Code (kopieren, `<…>` ersetzen; eigene Worte gehen genauso):
+
+```text
+Neue Funktion: <Was soll in EPLAN passieren? Mit welchen Objekten, in welchem Projekt bzw. für welche Auswahl?>
+Sonderfälle: <z. B. schreibgeschützte Seiten überspringen>. Vorschau vor dem Ändern: <ja/nein>.
+Stell mir Rückfragen und zeig mir den Plan, bevor du baust.
+```
+
+```text
+Bring das Add-in in mein EPLAN, damit ich es testen kann.
+```
+
+```text
+Problem: <was passiert ist, Fehlermeldung im Wortlaut>. Protokoll: <Pfad zur .log-Datei>.
+Finde die Ursache und behebe sie.
+```
+
+```text
+Erstelle eine neue Version mit Installer für den Kunden.
+```
+
+Ohne Claude Code:
+
+| Aufgabe | Befehl |
+|---|---|
+| Umgebung prüfen | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-environment.ps1` |
+| In EPLAN testen | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\deploy.ps1 -RestartEplan` |
+| Version veröffentlichen | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-installer.ps1` |
+| Bauen / Unit-Tests | `dotnet build` / `dotnet test` |
 
 ```text
 src/Consulting.Sample.Core          Regeln ohne EPLAN (Unit-getestet): Planung, Einstellungen, Texte
