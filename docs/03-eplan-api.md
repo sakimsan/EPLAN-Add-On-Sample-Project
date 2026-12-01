@@ -60,6 +60,36 @@ Suchen statt raten.
 - Geschlossene Projekte für eine Suche: `ProjectManager.OpenProject(pfad, OpenMode.ReadOnly, false)` – das `false`
   verhindert ein automatisches Hochrüsten der Datenbank. Danach wieder schließen.
 
+## Objekte finden (Geräte, Funktionen, Auswahl)
+
+Aus der API-Dokumentation von EPLAN 2027.0.3 abgeleitet. Die Vorlage nutzt das noch nicht, deshalb wurde es nicht
+live getestet. Beim ersten Einsatz prüfen und die Erkenntnis hier eintragen.
+
+- Suchen im Projekt: `new DMObjectsFinder(project)`. Der Konstruktor **ohne** Projekt wirft immer
+  `NotImplementedException`.
+  - Funktionen: `GetFunctions(filter)` mit einem `FunctionsFilter`. Filtern lässt sich nach `FunctionCategory`,
+    `IsPlaced` (nur auf einer Seite platzierte), `Page` und `Name` (+ `ExactNameMatching`). Der Filter hält nativen
+    Speicher, also `using`.
+  - Seiten: `GetPages(PagesFilter)`, für alle Seiten genügt `project.Pages`.
+- Eine Funktion: `VisibleName` (wie EPLAN sie anzeigt), `IsMainFunction` (Haupt- oder Hilfsfunktion), `Page` (aus
+  `Placement`), `ArticleReferences` (Artikel), `Properties.FUNC_…` (Eigenschaften), `WriteProtected`.
+- Im grafischen Editor oder im Navigator markierte Objekte: `new SelectionSet().Selection` (die gesamte Auswahl des
+  aktiven Fensters). Nach Typ filtern (`.OfType<Function>()`) und die Objekte wie Seiten in Snapshots lesen.
+- Eine vorhandene EPLAN-Action aus dem Add-in starten: `new CommandLineInterpreter().Execute("Action /param:wert")`
+  liefert `true` bei Erfolg. Vorher prüfen, dass es keine API für dieselbe Aufgabe gibt.
+
+## Dateien exportieren und importieren
+
+- Dateidialoge: `Microsoft.Win32.SaveFileDialog` / `OpenFileDialog` (WPF), mit dem Add-in-Fenster bzw.
+  `NativeWindow.EplanFrame` als Besitzer. Sonst geht der Dialog hinter EPLAN verloren.
+- CSV für Excel in deutscher Einstellung: Trennzeichen `;`, Kodierung UTF-8 **mit** BOM
+  (`new UTF8Encoding(true)`). Ohne BOM zeigt Excel Umlaute falsch an. Felder mit `;`, `"` oder Zeilenumbruch in `"…"`
+  setzen, innere `"` verdoppeln. Die Umwandlung in CSV-Text gehört in Core und bekommt Tests.
+- Ist die Zieldatei in Excel geöffnet, scheitert das Schreiben mit `IOException`. Das als `ConsultingException`
+  melden („Datei ist geöffnet, bitte schließen“), nicht als Fehler des Add-ins.
+- Nie ungefragt in den Projektordner des Kunden schreiben. Den Ordner wählt der Benutzer, und das Add-in merkt sich den
+  zuletzt gewählten in den Einstellungen.
+
 ## Eigenschaften lesen und schreiben
 
 - `PropertyValue`, `MultiLangString`, `Languages`, `Progress`, `UndoManager`, `RibbonBar` halten nativen Speicher →
