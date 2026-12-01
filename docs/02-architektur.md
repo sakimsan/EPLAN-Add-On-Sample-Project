@@ -3,7 +3,7 @@
 Wie ein Add-in aus dieser Vorlage aufgebaut ist und warum. Für die tägliche Arbeit müssen Sie das nicht kennen – es
 hilft aber, Claudes Pläne zu verstehen. Die verbindlichen Regeln für Claude stehen in [`CLAUDE.md`](../CLAUDE.md).
 
-Die Architektur ist die der bewährten Consulting-Add-ins (Muster Anlagenbau, Beispielkunde).
+Die Architektur hat sich in Add-ins im Kundeneinsatz bewährt.
 
 ## Die Bausteine
 

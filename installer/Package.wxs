@@ -39,7 +39,7 @@
       Installer's own answer, the Restart Manager, offers to close EPLAN by itself: EPLAN does not end on that request
       (unsaved work, its own dialogs), and the setup then waits without a way to cancel. The Restart Manager is therefore
       off, and the setup asks the user to close EPLAN (Retry / Cancel) before it changes anything. Silent installations
-      stop the same way while EPLAN runs. Found in the Muster Anlagenbau add-in (up to 1.1.1 an update hung; fixed in 1.1.2).
+      stop the same way while EPLAN runs. Without this, an update started while EPLAN ran hung (EPLAN 2027.0.3).
     -->
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
     <util:CloseApplication Id="CloseEplan" Target="EPLAN.exe" PromptToContinue="yes" RebootPrompt="no"

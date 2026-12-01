@@ -21,7 +21,7 @@
     <!--
       ICE105 flags the deferred part of WiX's CloseApplication, which runs without impersonation. It only acts for
       elevated close messages or process termination, which this package does not use; per-user installation, upgrade
-      and removal with it were verified (Muster Anlagenbau add-in 1.1.2).
+      and removal with it were verified in an add-in built the same way.
     -->
     <SuppressIces>ICE38;ICE57;ICE64;ICE91;ICE105</SuppressIces>
   </PropertyGroup>

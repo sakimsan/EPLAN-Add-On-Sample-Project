@@ -5,8 +5,8 @@ programmieren. Den Code schreibt **Claude Code**, nach einer erprobten Architekt
 zweisprachiger Oberfläche (Deutsch/Englisch), hellem und dunklem Design und einem fertigen **MSI-Installer** für den
 Kunden.
 
-Die Architektur ist die der Consulting-Add-ins für Muster Anlagenbau und Beispielkunde; alles, was dort über die EPLAN-API gelernt
-wurde, steckt in der Vorlage und in den Regeln für Claude ([`CLAUDE.md`](CLAUDE.md)).
+Die Architektur hat sich in Add-ins im Kundeneinsatz bewährt; alles, was dabei über die EPLAN-API gelernt wurde,
+steckt in der Vorlage und in den Regeln für Claude ([`CLAUDE.md`](CLAUDE.md)).
 
 ## In 5 Schritten zum eigenen Add-in
 
@@ -64,4 +64,5 @@ VS Code mit Claude Code. Beim Kunden: nur EPLAN 2027 mit API-Lizenz.
 
 Verbesserungen, die allen Add-ins helfen (neue EPLAN-Erkenntnisse, bessere Skripte), gehören in diese Vorlage, nicht
 nur in ein Kunden-Add-in. Bitte als Merge Request an die Vorlage; neue EPLAN-API-Erkenntnisse in
-[docs/03-eplan-api.md](docs/03-eplan-api.md) festhalten.
+[docs/03-eplan-api.md](docs/03-eplan-api.md) festhalten. Die Vorlage enthält keine Kundennamen, Kundenprojekte oder
+Kundendaten, auch nicht in Beispielen.

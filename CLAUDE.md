@@ -30,7 +30,7 @@ program**. Therefore:
 
 ## Architecture
 
-The add-in follows the architecture of the proven Consulting add-ins (Muster Anlagenbau, Beispielkunde). Keep it.
+The add-in follows an architecture that has proven itself in add-ins running at customers. Keep it.
 
 ```text
 src/Consulting.Sample.Core          rules WITHOUT EPLAN: planning, settings, texts, setup logic   (unit-tested)
@@ -229,6 +229,8 @@ The user wants all commits **created automatically** and **professional**:
 - `README.md` describes **the add-in** for the customer's and the consultant's colleagues, in German: functions,
   installation, automation, settings and log, versions. Keep it up to date with every function.
 - `docs/` is the guide to the template for consultants. Change it only when the way of working changes.
+- When you learn something new about EPLAN's behaviour (in a test, from a bug), add it to `docs/03-eplan-api.md` with
+  how it was found out, **without customer names or customer data**, so it can be passed back to the template.
 - `installer/Package.wxs` (`ARPCOMMENTS`) and `installer/Notes.rtf` describe the add-in in the installer: update their
   description when the add-in's purpose is clear (RTF: umlauts as `\'fc` etc.).
 

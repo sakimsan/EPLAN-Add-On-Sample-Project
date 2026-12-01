@@ -23,9 +23,9 @@ Beschreiben Sie in EPLAN-Begriffen, nicht in Programmierbegriffen. Hilfreich sin
 ### Beispiel
 
 ```text
-/funktion Kunde Muster Anlagenbau: Für alle Geräte (Funktionen) des markierten Projekts soll geprüft werden, ob ein Artikel
-hinterlegt ist. Ergebnis als Tabelle mit Seite, BMK und Hinweis, als CSV exportierbar. Es wird nichts geändert.
-Geräte, die nur in der 3D-Montageansicht platziert sind, sollen markiert werden. Testprojekt: Kopie von "Muster_Demo".
+/funktion Für alle Geräte (Funktionen) des markierten Projekts soll geprüft werden, ob ein Artikel hinterlegt ist.
+Ergebnis als Tabelle mit Seite, BMK und Hinweis, als CSV exportierbar. Es wird nichts geändert. Geräte, die nur in
+der 3D-Montageansicht platziert sind, sollen markiert werden. Testprojekt: eine Kopie meines Demoprojekts.
 ```
 
 Claude stellt dann noch gezielte Rückfragen und schlägt einen Plan vor. **Lesen Sie den Plan** und sagen Sie

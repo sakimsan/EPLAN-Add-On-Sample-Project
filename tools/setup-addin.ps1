@@ -7,10 +7,10 @@
     installiert werden kann, braucht es überall eigene Namen. Dieses Skript vergibt sie in einem Schritt:
 
         Vorlage                                  wird zu (Beispiel -Name MusterAnlagenbau -DisplayName "Muster Anlagenbau")
-        Eplan.EplAddin.Consulting.Sample.dll     Eplan.EplAddin.Consulting.MusterAnlagenbau.dll   (Assembly, die EPLAN lädt)
-        Consulting.Sample.*                      Consulting.MusterAnlagenbau.*                    (Projekte, Ordner, Namespaces)
-        ConsultingSample                         ConsultingMusterAnlagenbau                       (EPLAN-Action)
-        EPLAN Consulting Sample                  EPLAN Consulting Muster Anlagenbau               (Produkt, Ordner, Startmenü)
+        Eplan.EplAddin.Consulting.Sample.dll     Eplan.EplAddin.Consulting.MusterAnlagenbau.dll  (Assembly, die EPLAN lädt)
+        Consulting.Sample.*                      Consulting.MusterAnlagenbau.*                   (Projekte, Ordner, Namespaces)
+        ConsultingSample                         ConsultingMusterAnlagenbau                      (EPLAN-Action)
+        EPLAN Consulting Sample                  EPLAN Consulting Muster Anlagenbau              (Produkt, Ordner, Startmenü)
         Registerkarte "Consulting Sample"        -TabName, Standard "Consulting Muster Anlagenbau"
         UpgradeCode des MSI                      eine neue, eigene GUID
 
@@ -20,7 +20,7 @@
     Das Skript ändert nichts, wenn eine Voraussetzung fehlt (Git-Autor, uncommittete Änderungen, schon eingerichtet).
 
 .PARAMETER Name
-    Kurzname des Add-ins in PascalCase, nur Buchstaben und Ziffern, z. B. Beispielkunde, MusterAnlagenbau, MuellerAnlagenbau.
+    Kurzname des Add-ins in PascalCase, nur Buchstaben und Ziffern, z. B. MusterAnlagenbau, MuellerTechnik.
     Er steckt in Dateinamen, Namespaces und der EPLAN-Action.
 
 .PARAMETER DisplayName
@@ -43,7 +43,7 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup-addin.ps1 -Name MusterAnlagenbau -DisplayName "Muster Anlagenbau"
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup-addin.ps1 -Name Beispielkunde -TabName "Eigene Registerkarte"
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup-addin.ps1 -Name MuellerTechnik -DisplayName "Müller Technik" -TabName "Seitenwerkzeuge"
 #>
 [CmdletBinding(DefaultParameterSetName = 'Setup')]
 param(
@@ -166,7 +166,7 @@ if (-not $TabName) { $TabName = "Consulting $DisplayName" }
 $allowed = '^[\p{L}\p{N}][\p{L}\p{N} ._()-]{0,38}[\p{L}\p{N})]$'
 if ($DisplayName -notmatch $allowed) { throw "-DisplayName '$DisplayName' darf nur Buchstaben, Ziffern, Leerzeichen und . _ ( ) - enthalten (2 bis 40 Zeichen)." }
 if ($TabName -notmatch $allowed) { throw "-TabName '$TabName' darf nur Buchstaben, Ziffern, Leerzeichen und . _ ( ) - enthalten (2 bis 40 Zeichen)." }
-if ($TabName -eq 'Consulting') { throw '-TabName "Consulting" gehört dem Muster-Anlagenbau-Add-in. Wählen Sie eine eigene Registerkarte.' }
+if ($TabName -eq 'Consulting') { throw '-TabName "Consulting" allein ist zu allgemein, andere Add-ins verwenden diese Registerkarte. Wählen Sie eine eigene.' }
 
 if (-not $info.IsTemplate) {
     throw "Das Add-in ist bereits eingerichtet ($($info.ProductName), Registerkarte '$($info.TabName)'). Ein eingerichtetes Add-in wird nie umbenannt: EPLAN würde die Registrierung verlieren und die Benutzer ihre Einstellungen."
