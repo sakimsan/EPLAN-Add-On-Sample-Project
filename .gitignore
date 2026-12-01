@@ -487,8 +487,6 @@ TestResults/
 # EPLAN writes lock and backup files next to restored projects
 *.elk.lock
 
-# Claude Code: the shared project settings (.claude/settings.json) and skills are committed, personal ones are not
+# Claude Code: the shared project settings (.claude/settings.json) are committed, personal ones are not
 .claude/settings.local.json
 CLAUDE.local.md
-# The Visual Studio pattern [Rr]elease/ above would otherwise hide the /release skill
-!.claude/skills/release/

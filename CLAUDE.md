@@ -17,16 +17,50 @@ program**. Therefore:
 - Ask **concrete questions in EPLAN terms** before building something unclear: which objects (pages, devices,
   connections, parts …), which project, which properties (with their EPLAN names or IDs if the user knows them), what
   happens with write-protected pages, whether a preview is wanted, in which languages texts are needed.
-- After every step say **what the user can do next**, e.g. "Test it in EPLAN: run `/testen`".
+- After every step say **what the user can do next**, as a sentence they can simply answer, e.g. "Soll ich das
+  Add-in jetzt in EPLAN bringen, damit Sie es testen können?".
+- The user talks to you in plain sentences (the README gives them example prompts), not in commands. Recognise what
+  they want – set up, new function, test in EPLAN, a problem, a release – and follow the matching workflow below
+  completely, even when the request is short.
 - Take the time to do it properly. Quality and robustness matter more than speed: the add-ins run at customers.
 
 ## At the start of a session
 
 1. Check whether the add-in is still the template:
    `powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup-addin.ps1 -Status`.
-   If it reports the template ("Sample"), tell the user that the add-in must be set up for the customer first and
-   offer `/einrichten`. Do not build functions into the template itself.
+   If it reports the template ("Sample"), the add-in must be set up first ("Setting up the add-in" below), whatever
+   the user asked for. Tell them in one sentence and offer to do it now. Never build functions into the template.
 2. If a build fails because something is missing, run `tools\check-environment.ps1` and explain its result.
+
+## Setting up the add-in (once, right after forking)
+
+The name given to the fork in GitLab only names the repository. The files still carry the template's names, and two
+add-ins with the template's names (or its MSI `UpgradeCode`) would replace each other at a customer.
+`tools\setup-addin.ps1` gives the add-in its own names in one step.
+
+1. `tools\check-environment.ps1`: for everything marked FEHLT, explain in plain German how to get it (the script
+   prints it). Missing git name or e-mail: ask the user for both and, with their consent, set them with
+   `git config --global user.name "…"` / `user.email "…"`. Continue only when nothing required is missing.
+2. `git status --porcelain` must be empty (the setup is its own commit). Otherwise show what is changed and ask.
+3. Propose the names: from what the user wrote, otherwise from the fork – `git remote get-url origin` or the folder
+   name (`consulting-muster-anlagenbau` → `Muster Anlagenbau`). Ask **once** to confirm all three, because capitals
+   and umlauts cannot be read from a fork name (`Abc` or `ABC`, `Mueller` or `Müller`):
+
+   | Parameter | Rule | Example |
+   |---|---|---|
+   | `-Name` | PascalCase, only A–Z a–z 0–9, starts with a capital, no umlauts (ä→ae, ö→oe, ü→ue, ß→ss) | `MusterAnlagenbau` |
+   | `-DisplayName` | the customer or product as people write it; letters (umlauts allowed), digits, spaces, `. _ ( ) -` | `Muster Anlagenbau` |
+   | `-TabName` | the ribbon tab the customer sees; not the tab of another add-in, never just "Consulting" | `Consulting Muster Anlagenbau` |
+
+   Say in one sentence why they matter: EPLAN runs all add-ins together, so each needs its own names, and they never
+   change after the first delivery.
+4. Run `tools\setup-addin.ps1 -Name <Name> -DisplayName "<DisplayName>" -TabName "<TabName>" -DryRun`, then the same
+   without `-DryRun`. The script renames, builds, tests and commits (`chore: set up the add-in for …`) – do not add a
+   commit of your own. If it fails, its message says why: fix the cause, never edit the script to get past a check.
+   If the renaming happened but the build failed, fix the build, then commit with the script's message.
+5. Tell the user: the add-in's name and ribbon tab; the example function "Seitenbeschreibungen bereinigen" stays as a
+   pattern until their own functions are done; next step: describe the first function, or try the example in EPLAN
+   first.
 
 ## Architecture
 
@@ -81,17 +115,32 @@ folder, action case, ribbon group, settings, README rows) and remove it complete
 
 ### Adding a function (checklist)
 
-1. Clarify the request with the user (see "Your role"). Write a short plan in plain words and get a yes.
+0. The add-in is set up (not "Sample"), `dotnet build` and `dotnet test` pass. Otherwise fix that first.
+1. Clarify the request with the user, in one round of questions where possible, in EPLAN terms:
+   - which objects (pages, functions/devices, connections, parts, terminals, cables, PLC data …) and which scope
+     (selected project, selected pages or objects, all open projects);
+   - which properties are read and written – the name as EPLAN shows it, the ID if known (*Eigenschaft > Info*),
+     multi-language or not;
+   - normal case and special cases (empty values, write-protected pages, read-only project, conflicts, nothing
+     selected);
+   - preview before changing? result window or a short message? also from a script (`/report:never`)?
+   - settings the user needs, with sensible defaults; a project to test with (always a copy).
+
+   Find the API in the XML docs next to the assemblies and in `docs/03-eplan-api.md`; never invent members. Then
+   explain the plan in plain German in a few lines (button name and place, what happens step by step, what is shown,
+   special cases, what can be undone, what you are unsure about in EPLAN's behaviour) and **wait for a yes**.
 2. Core: snapshot record(s), plan + outcome enum, planner. Unit tests for every rule and every edge case (empty
-   values, write-protected, nothing selected, several languages, invalid settings).
+   values, write-protected, nothing selected, several languages, invalid settings). Commit `feat(core): …`.
 3. AddIn: reader, writer (when it changes the project), command, window (when it shows results).
 4. `ConsultingAction`: a new `case` for the command, documented in the class summary.
    **Never add a second action class** – see the EPLAN rules below.
 5. `RibbonSetup`: a button (English and German label and tooltip, a 24×24 SVG icon in the style of the others).
 6. Settings only if the user needs to change something: property with a default in `ConsultingSettings`, validation,
    control in `SettingsWindow`, tests in `SettingsTests`.
-7. README.md: rows in "Funktionen", the command line in "Automatisierung".
-8. Build, test, commit (see below). Then tell the user how to test it in EPLAN (`/testen`) and what to look for.
+7. Steps 3–6 build without warnings → commit `feat(<feature>): …`. README.md: rows in "Funktionen", the command line
+   in "Automatisierung" → commit `docs: …`.
+8. Tell the user what the function does and where the button is, and offer to bring it into EPLAN for a test
+   ("Trying it out in EPLAN" below).
 
 ## EPLAN API rules (learned the hard way – do not break them)
 
@@ -188,8 +237,42 @@ often block scripts otherwise).
   work open. Never kill the EPLAN process.
 - Never open, change or copy the user's or a customer's EPLAN projects on your own. Test projects are the user's
   decision; recommend testing on a copy.
-- You cannot click in EPLAN. After deploying, give the user a short numbered test list in German (what to click,
-  what should happen), and afterwards read the log (`%LOCALAPPDATA%\<product>\Logs`) to check what happened.
+
+## Trying it out in EPLAN
+
+When the user wants to test (or says yes to your offer):
+
+1. `dotnet build` without warnings, `dotnet test` green. Otherwise fix it first.
+2. Copy into EPLAN. EPLAN locks the add-in, so it must be closed for copying (`Get-Process EPLAN`):
+   - **EPLAN runs:** ask "EPLAN muss dafür neu gestartet werden. Ist alles gespeichert? Soll ich EPLAN jetzt
+     schließen und neu starten?" Only on yes: `tools\deploy.ps1 -RestartEplan` (closes EPLAN like its close
+     button, never kills it; if a dialog blocks it, the script stops – tell the user to close the dialog).
+   - **EPLAN closed, never registered on this computer** (or the ribbon tab never appeared): ask, then
+     `tools\deploy.ps1 -Register` (starts EPLAN and registers the add-in).
+   - **EPLAN closed, registered before:** `tools\deploy.ps1`, then the user starts EPLAN.
+3. You cannot click in EPLAN. Give the user a short numbered test list in German: wait for the ribbon tab
+   (`AddInInfo.RibbonTabName`, a few seconds after start); use a **copy** of a project; the concrete clicks and what
+   should happen; every special case (write-protected page, read-only project, nothing selected, cancel); Ctrl+Z
+   must undo the whole run in one step; tell me what you saw, messages with their wording.
+4. Afterwards read today's log `%LOCALAPPDATA%\<AddInInfo.ProductName>\Logs\<AddInInfo.LogFilePrefix>-<yyyyMMdd>.log`
+   (e.g. `Get-Content -Tail 100`) and compare it with what the user reported. Problems: next section.
+
+## Analysing a problem
+
+When the user reports that something did not work (own test or from a customer):
+
+1. Collect the facts: what was done (button, project, selection), what was expected, what happened, the exact
+   wording of a message. The log (this computer: see above; customer: the file they sent) has one INFO line per run,
+   a WARN line per problem object and an ERROR line with stack trace per bug. The version (in the log and in *Info*)
+   ends with the git commit (`1.2.0+1a2b3c4d5e`): if older than `HEAD`, check `git log <commit>..HEAD` whether it is
+   already fixed; `-dirty` means the build had uncommitted changes.
+2. Find the cause: ERROR → file and line from the stack trace; WARN or wrong result → reproduce the rule in Core with
+   a unit test from the values in the log first; surprising EPLAN behaviour → API docs and `docs/03-eplan-api.md`,
+   note the finding in a code comment and, if general, in `docs/03-eplan-api.md`.
+3. Fix the cause, not only the symptom in this one project, with the unit test that would have caught it. Commit
+   `fix(<scope>): …` with the cause in the body.
+4. Report in German, short: what happened, why (plain words), what is fixed, whether the customer needs a new version,
+   and a reply text the consultant can send to the customer. Offer a test in EPLAN and, if needed, a release.
 
 ## Git and commits
 
@@ -216,13 +299,24 @@ The user wants all commits **created automatically** and **professional**:
 
 ## Releases
 
-1. Raise `<Version>` in `Directory.Build.props` (semantic versioning: fix → patch, new function → minor). Windows
-   Installer only replaces an installed version with a **higher** one.
-2. Add a row to "Versionen" in `README.md` (date, changes in the user's words).
-3. `tools\build-installer.ps1` (runs the tests, builds `artifacts\installer\EPLAN-Consulting-Sample-<version>.msi`).
+When the user wants to deliver the add-in or asks for an installer:
+
+1. Preconditions: the add-in is set up (an installer of the template would replace other add-ins at the customer),
+   `git status --porcelain` is empty (commit finished work first), build without warnings, tests green.
+2. Propose the version and get a yes. Changes since the last tag: `git describe --tags --abbrev=0`,
+   `git log <tag>..HEAD --oneline` (no tag yet: everything after the setup commit). Only fixes → patch (1.0.0 →
+   1.0.1), new functions → minor (→ 1.1.0), incompatible changes (settings or behaviour customers rely on) → major.
+   The first delivery stays 1.0.0. Windows Installer only replaces an installed version with a **higher** one.
+3. Raise `<Version>` in `Directory.Build.props`. Add a row on top of "Versionen" in `README.md` (version, date
+   `yyyy-MM-dd`, changes in plain German from the customer's view). If the add-in's purpose is clear, check the
+   description in `installer/Package.wxs` (`ARPCOMMENTS`) and `installer/Notes.rtf`.
+4. `tools\build-installer.ps1` (runs the tests, builds `artifacts\installer\EPLAN-Consulting-Sample-<version>.msi`).
    It refuses to build while the add-in still has the template's names – never work around that.
-4. Commit `build: release version <version>` and tag `v<version>`. Tell the user where the MSI is and how to give it to
-   the customer (`docs/05-release-und-installation.md`). The MSI itself is never committed.
+5. Commit `build: release version <version>` (body: the changes since the last version), then
+   `git tag -a v<version> -m "Version <version>"`.
+6. Tell the user where the MSI is (not in git – keep it, e.g. in the customer's project folder) and how the customer
+   installs it (`docs/05-release-und-installation.md`). Offer to push commits and tag to GitLab (`git push`,
+   `git push --tags`) – only on the user's yes.
 
 ## Documentation
 
@@ -236,7 +330,7 @@ The user wants all commits **created automatically** and **professional**:
 
 ## Never
 
-- Build functions into the template before `/einrichten`, or rename an add-in that is set up.
+- Build functions into the template before it is set up, or rename an add-in that is set up.
 - Reference EPLAN from Core, add a second `IEplAction`, use compiled XAML, use EPLAN objects off the main thread.
 - Let an exception reach EPLAN, write without an undo step, or write into read-only projects.
 - Ship EPLAN API assemblies, change the `UpgradeCode`, or lower the version.
