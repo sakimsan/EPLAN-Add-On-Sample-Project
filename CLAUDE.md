@@ -214,6 +214,17 @@ Work token-efficiently, like EPLAN's economy mode, but never at the cost of qual
   passes. Fix or hand back anything that breaks the rules of this file.
 - Do small tasks directly when briefing a subagent would cost more than doing them.
 
+## Testing every function
+
+- Every function gets a test: each public and internal method, each endpoint, command and UI function, with its edge
+  cases and error paths. Check down to the smallest detail.
+- New or changed code comes with its tests in the same change. A bug fix comes with a test that would have caught it.
+- UI code is tested too: unit tests for its logic and components, and a rendered check for visible changes.
+- Tests are fast and deterministic: no live AI runs, no network beyond localhost, no customer data. Parts that need
+  EPLAN are tested through their EPLAN-free core or with fakes.
+- Work is finished only when the build has no warnings and all tests pass. A test that reveals a bug stays, and the
+  bug is fixed or reported, never hidden.
+
 ## Code conventions
 
 - C# `latest`, nullable enabled, file-scoped namespaces, `TreatWarningsAsErrors` with the analyzers on. A warning is
