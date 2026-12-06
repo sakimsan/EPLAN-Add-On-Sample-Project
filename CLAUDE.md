@@ -201,6 +201,19 @@ Details and background: `docs/03-eplan-api.md`.
   `LockingStep` around every EPLAN access, and EPLAN refuses to close while it is open (see `docs/03-eplan-api.md`).
 - A new control type needs a style in `Ui/Theme.cs`, otherwise it is white in the dark theme.
 
+## Working economically
+
+Work token-efficiently, like EPLAN's economy mode, but never at the cost of quality:
+
+- The main session (Opus) plans, designs and reviews. Cross-cutting design, the EPLAN API rules (undo steps,
+  read-only projects, main thread), subtle logic and the analysis of bugs stay in the main session.
+- Hand well-scoped pieces with a precise spec (files, expected behaviour, conventions to follow, how to verify) to
+  subagents with model `sonnet`, e.g. tests, docs, boilerplate, isolated components. Trivial searches and edits go
+  to `haiku`. Independent pieces may run in parallel subagents.
+- Review every subagent diff yourself and accept it only when `dotnet build` has no warnings and `dotnet test`
+  passes. Fix or hand back anything that breaks the rules of this file.
+- Do small tasks directly when briefing a subagent would cost more than doing them.
+
 ## Code conventions
 
 - C# `latest`, nullable enabled, file-scoped namespaces, `TreatWarningsAsErrors` with the analyzers on. A warning is
