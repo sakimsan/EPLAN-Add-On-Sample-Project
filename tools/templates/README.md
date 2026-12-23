@@ -80,7 +80,9 @@ mitschicken.
 Dieses Add-in wurde aus der EPLAN-Add-in-Vorlage erstellt und wird mit Claude Code weiterentwickelt. Die Anleitung
 steht in [docs/](docs/), die Regeln für Claude Code in [CLAUDE.md](CLAUDE.md).
 
-Prompts für Claude Code (kopieren, `<…>` ersetzen; eigene Worte gehen genauso):
+### Prompts für Claude Code
+
+Kopieren, `<…>` ersetzen; eigene Worte gehen genauso:
 
 ```text
 Neue Funktion: <Was soll in EPLAN passieren? Mit welchen Objekten, in welchem Projekt bzw. für welche Auswahl?>
