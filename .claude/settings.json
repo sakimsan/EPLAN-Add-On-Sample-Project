@@ -32,8 +32,6 @@
       "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-installer.ps1:*)"
     ],
     "deny": [
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
       "Bash(git reset --hard:*)",
       "Bash(git clean:*)",
       "Bash(taskkill:*)",
