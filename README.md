@@ -13,7 +13,7 @@ steckt in der Vorlage und in den Regeln für Claude ([`CLAUDE.md`](CLAUDE.md)).
 | | Schritt | Wie |
 |---|---|---|
 | 1 | **Programme installieren** (einmalig) | EPLAN 2027, VS Code mit Claude Code, Git, .NET SDK 10 – siehe [Erste Schritte](docs/01-erste-schritte.md) |
-| 2 | **Vorlage forken** (pro Add-in) | GitLab > *Forken*, als Namen den Kunden angeben (z. B. `consulting-muster-anlagenbau`), dann in VS Code öffnen |
+| 2 | **Vorlage forken** (pro Add-in) | GitHub > *Fork*, als Namen den Kunden angeben (z. B. `consulting-muster-anlagenbau`), dann in VS Code öffnen |
 | 3 | **Einrichten** | In Claude Code den Prompt *Einrichten* (unten) abschicken |
 | 4 | **Funktionen beschreiben und testen** | Prompts *Neue Funktion* und *In EPLAN testen* |
 | 5 | **Ausliefern** | Prompt *Neue Version* → fertiges MSI für den Kunden |
@@ -31,7 +31,7 @@ Schritt steckt (Rückfragen, Tests, Commits, Sicherheitsabfragen), kennt Claude 
 Richte das Add-in für den Kunden <Kundenname> ein.
 ```
 
-> Der Name beim Forken benennt nur das GitLab-Projekt. Im Add-in selbst stehen danach noch die Namen der Vorlage
+> Der Name beim Forken benennt nur das GitHub-Repository. Im Add-in selbst stehen danach noch die Namen der Vorlage
 > („Sample“), und zwei Add-ins mit denselben Namen würden sich beim Kunden gegenseitig ersetzen. Claude leitet die
 > Namen aus dem Fork-Namen ab und fragt nur einmal nach, wie der Kunde geschrieben wird (z. B. `ABC` oder `Abc`,
 > `Müller` oder `Mueller`).
@@ -79,7 +79,7 @@ Erstelle eine neue Version mit Installer für den Kunden.
 | Sie möchten … | Prompt |
 |---|---|
 | prüfen, ob auf dem Rechner alles da ist | „Prüfe bitte, ob auf meinem Rechner alles installiert ist.“ |
-| die Arbeit im GitLab sichern | „Lade alles ins GitLab hoch.“ |
+| die Arbeit auf GitHub sichern | „Lade alles auf GitHub hoch.“ |
 | wissen, was das Add-in kann | „Was kann das Add-in im Moment?“ |
 | das Beispiel loswerden (wenn die eigenen Funktionen fertig sind) | „Entferne die Beispielfunktion Seitenbeschreibungen.“ |
 
@@ -126,6 +126,6 @@ VS Code mit Claude Code. Beim Kunden: nur EPLAN 2027 mit API-Lizenz.
 ## Die Vorlage weiterentwickeln
 
 Verbesserungen, die allen Add-ins helfen (neue EPLAN-Erkenntnisse, bessere Skripte), gehören in diese Vorlage, nicht
-nur in ein Kunden-Add-in. Bitte als Merge Request an die Vorlage; neue EPLAN-API-Erkenntnisse in
+nur in ein Kunden-Add-in. Bitte als Pull Request an die Vorlage; neue EPLAN-API-Erkenntnisse in
 [docs/03-eplan-api.md](docs/03-eplan-api.md) festhalten. Die Vorlage enthält keine Kundennamen, Kundenprojekte oder
 Kundendaten, auch nicht in Beispielen.

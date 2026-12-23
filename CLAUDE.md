@@ -34,7 +34,7 @@ program**. Therefore:
 
 ## Setting up the add-in (once, right after forking)
 
-The name given to the fork in GitLab only names the repository. The files still carry the template's names, and two
+The name given to the fork on GitHub only names the repository. The files still carry the template's names, and two
 add-ins with the template's names (or its MSI `UpgradeCode`) would replace each other at a customer.
 `tools\setup-addin.ps1` gives the add-in its own names in one step.
 
@@ -307,7 +307,7 @@ The user wants all commits **created automatically** and **professional**:
   EPLAN part; then docs).
 - **The author is the user alone**, exactly as configured in git (`git config user.name` / `user.email`).
   - **No `Co-Authored-By` trailer, no "Generated with Claude Code", no mention of Claude or AI** – not in commit
-    messages, not in code, not in docs, not in merge request descriptions.
+    messages, not in code, not in docs, not in pull request descriptions.
   - Never pass `--author`, never change the git configuration on your own. If git has no name or e-mail, ask the user
     for them and, with their consent, set them with `git config --global user.name "…"` / `user.email "…"`.
 - Messages in **English**, Conventional Commits, like the existing history (`git log`):
@@ -318,7 +318,7 @@ The user wants all commits **created automatically** and **professional**:
     behaviour; mention EPLAN behaviour that forced a decision. No file lists, no "this commit".
   - Examples: `feat(core): plan the transfer of object identifiers into page names`,
     `fix(ui): draw check boxes and radio buttons in the theme's colours`, `build: release version 1.1.0`.
-- Never push, force-push, rebase, amend or reset unless the user asks for exactly that. Pushing to the user's GitLab is
+- Never push, force-push, rebase, amend or reset unless the user asks for exactly that. Pushing to the user's GitHub is
   their decision; offer it when a release is done.
 
 ## Releases
@@ -339,7 +339,7 @@ When the user wants to deliver the add-in or asks for an installer:
 5. Commit `build: release version <version>` (body: the changes since the last version), then
    `git tag -a v<version> -m "Version <version>"`.
 6. Tell the user where the MSI is (not in git – keep it, e.g. in the customer's project folder) and how the customer
-   installs it (`docs/05-release-und-installation.md`). Offer to push commits and tag to GitLab (`git push`,
+   installs it (`docs/05-release-und-installation.md`). Offer to push commits and tag to GitHub (`git push`,
    `git push --tags`) – only on the user's yes.
 
 ## Documentation

@@ -38,16 +38,19 @@ Sie können das auch Claude Code machen lassen; es fragt Sie dann nach Namen und
 
 Für **jedes neue Add-in** (also pro Kunde bzw. pro Thema) holen Sie sich eine eigene Kopie der Vorlage.
 
-**Variante A – Fork im GitLab (empfohlen):**
+**Variante A – Fork auf GitHub (empfohlen):**
 
-1. Die Vorlage im GitLab öffnen: <https://github.com/sakimsan/EPLAN-Add-On-Sample-Project>
-2. Oben rechts **Forken**. Als Namen den Kunden bzw. das Thema wählen, z. B. `consulting-muster-anlagenbau`.
-3. Im neuen Projekt **Code > Klonen > Visual Studio Code (HTTPS)** wählen und einen Ordner angeben, z. B.
+1. Bei GitHub anmelden und die Vorlage öffnen: <https://github.com/sakimsan/EPLAN-Add-On-Sample-Project>
+   (Das Repository ist privat. Zeigt GitHub „404“, fehlt Ihnen der Zugriff: Lassen Sie sich vom Besitzer einladen.)
+2. Oben rechts **Fork**. Als **Repository name** den Kunden bzw. das Thema wählen, z. B. `consulting-muster-anlagenbau`.
+   Dann **Create fork**.
+3. Im neuen Repository **Code > HTTPS** wählen und die Adresse kopieren. In VS Code *F1* > **Git: Clone**, die Adresse
+   einfügen und als Zielordner `C:\Projects\EPLAN` wählen. Das Add-in liegt dann z. B. in
    `C:\Projects\EPLAN\consulting-muster-anlagenbau`.
 
 **Variante B – als ZIP:**
 
-1. In der Vorlage **Code > Quellcode herunterladen > zip**.
+1. In der Vorlage **Code > Download ZIP**.
 2. Entpacken nach z. B. `C:\Projects\EPLAN\consulting-muster-anlagenbau`.
    (Das Einrichtungsskript macht daraus automatisch ein Git-Repository.)
 
@@ -75,7 +78,7 @@ Schreiben Sie in Claude Code:
 Richte das Add-in für den Kunden Muster Anlagenbau ein.
 ```
 
-Der Name, den Sie beim Forken angegeben haben, benennt nur das GitLab-Projekt. Im Add-in selbst stehen noch die Namen
+Der Name, den Sie beim Forken angegeben haben, benennt nur das GitHub-Repository. Im Add-in selbst stehen noch die Namen
 der Vorlage („Sample“). Claude leitet aus Ihrer Angabe bzw. dem Fork-Namen drei Namen ab und fragt einmal nach Ihrer
 Bestätigung (die Schreibweise des Kunden, z. B. Großbuchstaben und Umlaute, lässt sich nicht erraten):
 
@@ -136,9 +139,9 @@ Erstelle eine neue Version mit Installer für den Kunden.
 Claude erhöht die Version, baut den Installer (`.msi`) und sagt Ihnen, wo er liegt. Wie der Kunde installiert, steht in
 [05 · Release und Installation](05-release-und-installation.md).
 
-### Speichern im GitLab
+### Speichern auf GitHub
 
-Ihre Arbeit liegt bisher nur auf Ihrem Rechner. Sagen Sie Claude **„Bitte ins GitLab hochladen“** (Push), wenn Sie
+Ihre Arbeit liegt bisher nur auf Ihrem Rechner. Sagen Sie Claude **„Bitte auf GitHub hochladen“** (Push), wenn Sie
 sie sichern oder mit Kollegen teilen möchten. Claude macht das nie ungefragt.
 
 ---

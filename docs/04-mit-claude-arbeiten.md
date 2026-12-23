@@ -57,7 +57,7 @@ Claude liest zusätzlich das Protokoll des Add-ins und sieht, was im Hintergrund
 
 - EPLAN schließen oder neu starten (Sie könnten ungespeicherte Arbeit offen haben).
 - Projekte öffnen oder ändern.
-- Ins GitLab hochladen (Push).
+- Auf GitHub hochladen (Push).
 - Git-Name und -E-Mail einstellen.
 - Die Beispielfunktion entfernen.
 
@@ -69,7 +69,7 @@ Claude liest zusätzlich das Protokoll des Add-ins und sieht, was im Hintergrund
   Add-in beim Kunden.
 - **Keine Zugangsdaten** (Passwörter, Lizenzschlüssel) in den Chat schreiben, keine vertraulichen Kundendaten, die
   nicht nötig sind.
-- **Nach jeder Sitzung hochladen lassen** („Bitte ins GitLab hochladen“), damit nichts verloren geht.
+- **Nach jeder Sitzung hochladen lassen** („Bitte auf GitHub hochladen“), damit nichts verloren geht.
 
 ## Nützliche Sätze
 
