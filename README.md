@@ -172,6 +172,7 @@ The guide is written in German.
 | 4 | [Working with Claude Code](docs/04-mit-claude-arbeiten.md) | Everyone: good descriptions, feedback, habits |
 | 5 | [Release and installation](docs/05-release-und-installation.md) | Everyone: build the MSI, install, update |
 | 6 | [Troubleshooting](docs/06-fehlerbehebung.md) | When something does not work |
+| 7 | [Programming basics](docs/07-programmieren-grundlagen.md) | Beginners who want to understand the code: terms, basic rules, three exercises |
 
 ### Contributing
 
@@ -332,6 +333,7 @@ flowchart LR
 | 4 | [Mit Claude Code arbeiten](docs/04-mit-claude-arbeiten.md) | Alle: gute Beschreibungen, Rückmeldungen, Gewohnheiten |
 | 5 | [Release und Installation beim Kunden](docs/05-release-und-installation.md) | Alle: MSI bauen, installieren, aktualisieren |
 | 6 | [Fehlerbehebung](docs/06-fehlerbehebung.md) | Wenn etwas nicht klappt |
+| 7 | [Programmieren: die Grundlagen](docs/07-programmieren-grundlagen.md) | Einsteiger, die den Code verstehen möchten: Begriffe, Grundregeln, drei Übungen |
 
 ### Mitwirken
 

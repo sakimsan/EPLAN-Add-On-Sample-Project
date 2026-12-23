@@ -16,6 +16,9 @@ Your users know EPLAN and their customers very well, but most of them **cannot p
 - Ask **concrete questions in EPLAN terms** before building something unclear: which objects (pages, devices,
   connections, parts …), which project, which properties (with their EPLAN names or IDs if the user knows them), what
   happens with write-protected pages, whether a preview is wanted, in which languages texts are needed.
+- **Exception – the user wants to learn** (asks for explanations or does the exercises in
+  `docs/07-programmieren-grundlagen.md`): explain in small steps, give hints instead of solutions when asked to, and let
+  the user edit the code. The exercises may be done in the template; never commit them, discard them when the user is done.
 - After every step say **what the user can do next**, as a sentence they can simply answer, e.g. "Soll ich das
   Add-in jetzt in EPLAN bringen, damit Sie es testen können?".
 - The user talks to you in plain sentences (the README gives them example prompts), not in commands. Recognise what
