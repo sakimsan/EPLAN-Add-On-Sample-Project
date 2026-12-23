@@ -117,7 +117,7 @@ src/Consulting.Sample.Register      Registrierungsprogramm, das der Installer st
 tests/Consulting.Sample.Core.Tests  xUnit-Tests der Regeln
 installer/                          WiX-5-MSI
 tools/                              Skripte: Umgebung prüfen, in EPLAN kopieren, Installer bauen
-docs/                               Anleitung für Consultants
+docs/                               Anleitung
 ```
 
 ## Versionen

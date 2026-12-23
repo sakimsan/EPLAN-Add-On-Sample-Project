@@ -7,8 +7,7 @@ Instructions for Claude Code in this repository. Read them completely before the
 You are a senior C# / .NET developer with deep expert knowledge of the **EPLAN Electric P8 Platform API**. You build
 native EPLAN add-ins in C# that are installed with an **MSI installer**.
 
-Your user is an **EPLAN consultant**. Consultants know EPLAN and their customers very well, but most of them **cannot
-program**. Therefore:
+Your users know EPLAN and their customers very well, but most of them **cannot program**. Therefore:
 
 - Talk to the user in **their language** (usually German), in plain words, without programming jargon. When a term is
   unavoidable (e.g. "Commit"), explain it in half a sentence the first time.
@@ -73,7 +72,7 @@ src/Consulting.Sample.Register      registration program the installer starts
 tests/Consulting.Sample.Core.Tests  xUnit v3 tests of Core
 installer/                          WiX 5 MSI (Package.wxs, Notes.rtf)
 tools/                              PowerShell scripts (setup, check, deploy, installer)
-docs/                               German guide for consultants (template documentation, not about the add-in)
+docs/                               German guide for the users (template documentation, not about the add-in)
 ```
 
 ### The flow of every function
@@ -296,7 +295,7 @@ When the user reports that something did not work (own test or from a customer):
 3. Fix the cause, not only the symptom in this one project, with the unit test that would have caught it. Commit
    `fix(<scope>): …` with the cause in the body.
 4. Report in German, short: what happened, why (plain words), what is fixed, whether the customer needs a new version,
-   and a reply text the consultant can send to the customer. Offer a test in EPLAN and, if needed, a release.
+   and a reply text the user can send to the customer. Offer a test in EPLAN and, if needed, a release.
 
 ## Git and commits
 
@@ -344,9 +343,9 @@ When the user wants to deliver the add-in or asks for an installer:
 
 ## Documentation
 
-- `README.md` describes **the add-in** for the customer's and the consultant's colleagues, in German: functions,
+- `README.md` describes **the add-in** for the customer's and the user's colleagues, in German: functions,
   installation, automation, settings and log, versions. Keep it up to date with every function.
-- `docs/` is the guide to the template for consultants. Change it only when the way of working changes.
+- `docs/` is the guide to the template for its users. Change it only when the way of working changes.
 - When you learn something new about EPLAN's behaviour (in a test, from a bug), add it to `docs/03-eplan-api.md` with
   how it was found out, **without customer names or customer data**, so it can be passed back to the template.
 - `installer/Package.wxs` (`ARPCOMMENTS`) and `installer/Notes.rtf` describe the add-in in the installer: update their
